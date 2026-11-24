@@ -15,6 +15,7 @@ import { RoomToolsCard } from "./RoomToolsCard";
 import { HazardsCard } from "./HazardsCard";
 import { PuzzlesCard } from "./PuzzlesCard";
 import { BossPhase2Editor } from "./BossPhase2Editor";
+import { DungeonValidatorCard } from "./DungeonValidatorCard";
 
 type TileSlot = "wall" | "floor" | "stairs" | "shrine" | "chest";
 
@@ -76,7 +77,7 @@ export function StudioInspector({ isPro = false }: { isPro?: boolean }) {
                     className="mt-2 w-full rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-sm"
                 />
             </div>
-
+            <DungeonValidatorCard />
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 text-xs">
                 <h3 className="font-semibold uppercase text-zinc-400">Floor Dimensions (8–24)</h3>
                 <div className="mt-2 grid grid-cols-2 gap-2">

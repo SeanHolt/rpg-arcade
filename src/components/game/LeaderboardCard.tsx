@@ -41,7 +41,12 @@ export function LeaderboardCard({ title, rows, isEndless = false }: Props) {
                   <tr key={row.id} className="text-zinc-200">
                     <td className="py-2.5 pr-3 font-bold">{medal}</td>
                     <td className="py-2.5 pr-3 font-semibold text-emerald-300">
-                      {row.playerName}
+                      <span>{row.playerName}</span>
+                      {row.isPro && (
+                        <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                          👑 PRO
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 pr-3 text-zinc-300">
                       {row.heroName}{" "}

@@ -106,6 +106,15 @@
 - `src/lib/rpg/schema.ts` — Added `BossPhase2Schema` (`triggerHpPercent`, `name`, `sprite`, `atkBonus`, `defBonus`, `element`, `battleCry`) on `EnemySchema` and `weather` (`"none" | "embers" | "snow" | "spores" | "starlight"`) on `FloorSchema`.
 - `src/lib/rpg/boss-phase-helper.ts` — Pure helper evaluating whether an injured boss crosses `triggerHpPercent` and transforms into Phase 2 (`hasTransformed: true`).
 - `src/components/game/WeatherOverlay.tsx` — Pure CSS floating particle overlay (`embers`, `snow`, `spores`, `starlight`) rendered non-interactively over `DungeonGrid`.
+- `src/lib/rpg/royal-skins.ts` — Defines the 3 exclusive Creator Pro cosmetic hero skins (`paladin`, `lich`, `ranger`) with custom 16×16 SVG data-URL pixel sprites.
+- `src/components/game/RoyalSkinPicker.tsx` — Hero Select cosmetic skin selector for `isPro` players (and upgrade prompt for free players).
+- `src/actions/leaderboards.ts` & `src/components/game/LeaderboardCard.tsx` — Added `isPro` flag to `LeaderboardRow` and `👑 PRO` badge next to Pro players' names.
+- `src/lib/rpg/dungeon-validator.ts` — Pure BFS reachability and combat balance analyzer (`validateDungeonBlueprint`) that verifies spawn walkability, stairways, portals, secret walls, chests, bosses, and hero-vs-boss survivability.
+- `src/components/studio/DungeonValidatorCard.tsx` — Interactive Visual Studio inspector card displaying pass/warning/error diagnostics when creators click **🔍 Verify Dungeon**.
+- `prisma/schema.prisma` — Added `UserAchievement` model (`@@unique([userId, achievementKey])`) to store permanently unlocked player & creator trophies.
+- `src/lib/rpg/achievements-defs.ts` — Catalog of 8 unlockable trophies (`first_blood`, `speedrunner`, `riddle_master`, `endless_survivor`, `abyss_walker`, `architect`, `pro_patron`, `veteran_adventurer`).
+- `src/actions/achievements.ts` — Server actions to evaluate stats/events, unlock new `UserAchievement` records, and fetch a user's trophy progress.
+- `src/components/profile/TrophyCabinetCard.tsx` — Visual trophy showcase rendering unlocked badges in glowing gold/emerald and locked achievements as silhouettes.
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -142,5 +151,8 @@
 - [x] **Phase 39:** Room Prefab Stamps, Floor Transform Tools & Paired/One-Way Portal Runes completed (`floor-transforms.ts`, `RoomToolsCard.tsx`, portal rendering in `StudioGrid.tsx` & `DungeonGrid.tsx`).
 - [x] **Phase 40:** Secret Breakable Walls & Floor Traps/Hazards *(Spikes, Poison Vents, Lava Cracks)* completed (`hazard-helpers.ts`, `DungeonGrid.tsx`, `HazardsCard.tsx`, `StudioGrid.tsx`).
 - [x] **Phase 41:** Interactive Lore Signs, Riddles & Push-Block / Pressure Plate / Lever Puzzles completed (`puzzle-helpers.ts`, `SignRiddleModal.tsx`, `DungeonGrid.tsx`, `PuzzlesCard.tsx`).
-- [ ] **Phase 42:** Multi-Phase Boss Transformations & Weather Particle Overlays (Creator Pro) *(Step 42A — Current)*
-- [ ] **Phase 43:** Pro Player Royal Hero Skins, Gold Footstep Trail & Leaderboard Flair
+- [x] **Phase 42:** Multi-Phase Boss Transformations & Weather Particle Overlays (Creator Pro) completed.
+- [x] **Phase 43:** Pro Player Royal Skins, Gold Footstep Trail & Leaderboard Flair completed.
+- [x] **Phase 44:** Studio Pathfinding & Balance Validator completed.
+- [ ] **Phase 45:** Unlockable Achievements & Player Profile Trophies *(Step 45A — Current)*
+- [ ] **Phase 46:** Recruitable Dungeon Companions / Pets

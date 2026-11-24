@@ -21,6 +21,7 @@ type Props = {
   blockPositions?: CoordMap;
   pulledLevers?: string[];
   onAttackEnemy?: (enemyId: string) => void;
+  goldTrail?: string[];
 };
 
 export function DungeonGrid({
@@ -36,6 +37,7 @@ export function DungeonGrid({
   brokenWalls = [],
   blockPositions = {},
   pulledLevers = [],
+  goldTrail = [],
   onAttackEnemy,
 }: Props) {
   const theme = DUNGEON_THEMES[themeId ?? "crypt"] ?? DUNGEON_THEMES.crypt;
@@ -50,7 +52,7 @@ export function DungeonGrid({
         row.split("").map((tile, x) => {
           const tileKey = `${floor.id}:${x},${y}`;
           const isVisible = !fogOfWar || exploredTiles.includes(tileKey);
-
+        
           if (!isVisible) {
             return (
               <div
@@ -63,6 +65,7 @@ export function DungeonGrid({
           }
 
           const isPlayer = player.x === x && player.y === y;
+          const hasGoldTrail = !isPlayer && goldTrail.includes(tileKey);
           const enemy = enemies.find((e) => e.x === x && e.y === y && e.currentHp > 0);
           const npc = (floor.npcs ?? []).find((n) => n.x === x && n.y === y);
           const chest = (floor.chests ?? []).find(
@@ -109,8 +112,8 @@ export function DungeonGrid({
               key={`${x}-${y}`}
               onClick={() => canRangedHit && enemy && onAttackEnemy?.(enemy.id)}
               title={canRangedHit ? `Click to shoot ${enemy?.name}` : undefined}
-              className={`relative flex h-9 w-9 items-center justify-center rounded transition ${baseBg} ${
-                canRangedHit ? "cursor-crosshair ring-2 ring-amber-400" : ""
+              className={`relative flex h-9 w-9 items-center justify-center rounded transition ${hasGoldTrail ? "ring-1 ring-amber-400/60 bg-amber-500/15" : ""} ${baseBg} ${
+                canRangedHit ? "cursor-crosshair ring-2 ring-amber-400" : "" 
               }`}
             >
               {baseSprite && (

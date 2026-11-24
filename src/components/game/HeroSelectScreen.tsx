@@ -2,18 +2,27 @@
 
 import { useState } from "react";
 import type { RpgBlueprint } from "@/lib/rpg/schema";
+import type { RoyalSkinId } from "@/lib/rpg/royal-skins";
 import { SpriteDisplay } from "./SpriteDisplay";
+import { RoyalSkinPicker } from "./RoyalSkinPicker";
 
 type Props = {
   blueprint: RpgBlueprint;
   authorName: string;
-  onStart: (classId?: string, customName?: string) => void;
+  isPro?: boolean;
+  onStart: (classId?: string, customName?: string, skinId?: RoyalSkinId) => void;
 };
 
-export function HeroSelectScreen({ blueprint, authorName, onStart }: Props) {
+export function HeroSelectScreen({
+  blueprint,
+  authorName,
+  isPro = false,
+  onStart,
+}: Props) {
   const classes = blueprint.classes ?? [];
   const [selectedId, setSelectedId] = useState<string | undefined>(classes.at(0)?.id);
   const [heroName, setHeroName] = useState<string>("");
+  const [selectedSkin, setSelectedSkin] = useState<RoyalSkinId>("none");
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-6 sm:p-8">
@@ -94,9 +103,15 @@ export function HeroSelectScreen({ blueprint, authorName, onStart }: Props) {
         </div>
       )}
 
+      <RoyalSkinPicker
+        isPro={isPro}
+        selectedSkin={selectedSkin}
+        onSelect={setSelectedSkin}
+      />
+
       <button
         type="button"
-        onClick={() => onStart(selectedId, heroName)}
+        onClick={() => onStart(selectedId, heroName, selectedSkin)}
         className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white hover:bg-emerald-500"
       >
         ⚔️ Enter Dungeon

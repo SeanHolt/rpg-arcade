@@ -16,7 +16,7 @@ async function PlayGameLoader({ params }: PlayPageProps) {
     await connection();
     const [{ id }, session, flags] = await Promise.all([params, auth(), getFeatureFlags()]);
     const userId = session?.user?.id;
-
+    const currentUser = userId ? await prisma.user.findUnique({ where: { id: userId }, select: { isPro: true } }) : null;
     const game = await prisma.game.findUnique({
         where: { id },
         include: {
@@ -58,6 +58,7 @@ async function PlayGameLoader({ params }: PlayPageProps) {
                 blueprint={parsed.data}
                 authorName={game.author.name ?? "Anonymous Creator"}
                 flags={flags}
+                isPro={Boolean(currentUser?.isPro)}
                 savedRun={
                     existingSave
                         ? {

@@ -20,6 +20,7 @@ import { startBgMusic, stopBgMusic } from "@/lib/audio/music-sequencer";
 import { THEME_MUSIC_PRESETS } from "@/lib/audio/music-presets";
 import { SignRiddleModal } from "./SignRiddleModal";
 import { WeatherOverlay } from "./WeatherOverlay";
+import { getRoyalSkinSprite, RoyalSkinId } from "@/lib/rpg/royal-skins";
 
 type RpgPlayerProps = {
     gameId?: string;
@@ -27,6 +28,7 @@ type RpgPlayerProps = {
     authorName: string;
     isEndless?: boolean;
     isLoggedIn?: boolean;
+    isPro?: boolean;
     savedRun?: SavedRunData;
     flags?: FeatureFlagsMap;
 };
@@ -36,6 +38,7 @@ export function RpgPlayer({
     blueprint,
     authorName,
     isEndless,
+    isPro,
     savedRun,
     isLoggedIn,
     flags,
@@ -84,6 +87,19 @@ export function RpgPlayer({
     }, [blueprint, isEndless, initGame]);
 
     const [rewardState, setRewardState] = useState<{ key: string; message: string } | null>(null);
+    const [activeSkin, setActiveSkin] = useState<RoyalSkinId>("none");
+    const [goldTrail, setGoldTrail] = useState<string[]>([]);
+    useEffect(() => {
+        if (!isPro || !player || status !== "playing") {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setGoldTrail([]);
+            return;
+        }
+        const key = `${currentFloorId}:${player.x},${player.y}`;
+        setGoldTrail((prev) =>
+            prev.at(-1) === key ? prev : [...prev.slice(-5), key]
+        );
+    }, [isPro, status, currentFloorId, player?.x, player?.y, player]);
     const claimedForRunRef = useRef<string | null>(null);
     const liveBlueprint = activeBlueprint ?? blueprint;
     const currentFloor =
@@ -185,7 +201,11 @@ export function RpgPlayer({
                 <HeroSelectScreen
                     blueprint={blueprint}
                     authorName={authorName}
-                    onStart={(classId, customName) => startRun(classId, customName)}
+                    isPro={isPro}
+                    onStart={(classId, customName, skinId) => {
+                        setActiveSkin(skinId ?? "none");
+                        startRun(classId, customName);
+                    }}
                 />
             </div>
         );
@@ -194,7 +214,10 @@ export function RpgPlayer({
     if (!player) {
         return <div className="h-96 animate-pulse rounded-xl border border-zinc-800 bg-zinc-900" />;
     }
-
+    const royalSprite = isPro ? getRoyalSkinSprite(activeSkin) : undefined;
+    const effectivePlayer = royalSprite
+        ? { ...player, sprite: royalSprite, spriteFrame2: undefined }
+        : player;
     return (
         <div className="space-y-6">
             {activeNpc && (
@@ -328,15 +351,16 @@ export function RpgPlayer({
                             customSprites={liveBlueprint.customSprites}
                             fogOfWar={Boolean(liveBlueprint.fogOfWar)}
                             exploredTiles={exploredTiles}
-                            player={player}
+                            player={effectivePlayer}
                             enemies={livingEnemies}
                             openedChests={openedChests}
                             usedShrines={usedShrines}
-                            onAttackEnemy={(enemyId) => rangedAttack(enemyId)}
+                            brokenWalls={brokenWalls}
                             blockPositions={blockPositions}
                             pulledLevers={pulledLevers}
-                        />
-                        <WeatherOverlay weather={currentFloor.weather} />
+                            goldTrail={goldTrail}
+                            onAttackEnemy={(enemyId) => rangedAttack(enemyId)}
+                        />                        <WeatherOverlay weather={currentFloor.weather} />
                     </div>
                 </div>
 

@@ -8,6 +8,7 @@ import { isFeatureEnabled } from "@/lib/feature-flags";
 export type LeaderboardRow = {
   id: string;
   playerName: string;
+  isPro: boolean;
   heroName: string;
   heroClass: string;
   heroLevel: number;
@@ -80,12 +81,13 @@ export async function getDungeonLeaderboard(gameId: string): Promise<Leaderboard
     where: { gameId, mode: "dungeon" },
     orderBy: [{ turnsTaken: "asc" }, { createdAt: "asc" }],
     take: 10,
-    include: { user: { select: { name: true } } },
+    include: { user: { select: { name: true, isPro: true } } },
   });
 
   return rows.map((r) => ({
     id: r.id,
     playerName: r.user.name ?? "Anonymous",
+    isPro: r.user.isPro,
     heroName: r.heroName,
     heroClass: r.heroClass,
     heroLevel: r.heroLevel,
@@ -102,12 +104,13 @@ export async function getEndlessLeaderboard(): Promise<LeaderboardRow[]> {
     where: { mode: "endless" },
     orderBy: [{ depthReached: "desc" }, { turnsTaken: "asc" }, { createdAt: "asc" }],
     take: 10,
-    include: { user: { select: { name: true } } },
+    include: { user: { select: { name: true, isPro: true } } },
   });
 
   return rows.map((r) => ({
     id: r.id,
     playerName: r.user.name ?? "Anonymous",
+    isPro: r.user.isPro,
     heroName: r.heroName,
     heroClass: r.heroClass,
     heroLevel: r.heroLevel,

@@ -11,9 +11,10 @@ type Props = {
   isLoggedIn: boolean;
   cloudSave?: SavedRunData;
   flags?: FeatureFlagsMap;
+  isPro?: boolean;
 };
 
-export function EndlessClientShell({ isLoggedIn, cloudSave, flags }: Props) {
+export function EndlessClientShell({ isLoggedIn, cloudSave, flags, isPro }: Props) {
   const [blueprint, setBlueprint] = useState<RpgBlueprint | null>(null);
   const [savedRun, setSavedRun] = useState<SavedRunData | undefined>(cloudSave);
 
@@ -43,6 +44,7 @@ export function EndlessClientShell({ isLoggedIn, cloudSave, flags }: Props) {
       blueprint={blueprint}
       authorName="Procedural Dungeon Engine"
       isEndless
+      isPro={isPro}
       isLoggedIn={isLoggedIn}
       savedRun={savedRun}
       flags={flags}

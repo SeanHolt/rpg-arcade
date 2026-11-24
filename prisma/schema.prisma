@@ -31,6 +31,7 @@ model User {
    following     Follow[]        @relation("UserFollowing")
   followers     Follow[]        @relation("UserFollowers")
   runScores        RunScore[]
+   achievements     UserAchievement[]
   endlessSave EndlessSave?
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
@@ -231,4 +232,15 @@ model RunScore {
 
   @@index([gameId, turnsTaken])
   @@index([mode, depthReached, turnsTaken])
+}
+model UserAchievement {
+  id             String   @id @default(cuid())
+  userId         String
+  achievementKey String
+  unlockedAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementKey])
+  @@index([userId])
 }

@@ -28,7 +28,7 @@ async function EndlessLoader() {
       : null,
     flags.leaderboards_enabled ? getEndlessLeaderboard() : Promise.resolve([]),
   ]);
-
+  const currentUser = userId ? await prisma.user.findUnique({ where: { id: userId }, select: { isPro: true } }) : null;
   const cloudSave: SavedRunData | undefined = dbSave
     ? {
         floorName: dbSave.floorName,
@@ -43,6 +43,7 @@ async function EndlessLoader() {
       <EndlessClientShell
         isLoggedIn={Boolean(userId)}
         cloudSave={cloudSave}
+        isPro={Boolean(currentUser?.isPro)}
         flags={flags}
       />
 
