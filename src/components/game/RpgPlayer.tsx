@@ -21,6 +21,7 @@ import { THEME_MUSIC_PRESETS } from "@/lib/audio/music-presets";
 import { SignRiddleModal } from "./SignRiddleModal";
 import { WeatherOverlay } from "./WeatherOverlay";
 import { getRoyalSkinSprite, RoyalSkinId } from "@/lib/rpg/royal-skins";
+import { evaluateAndAwardAchievements } from "@/actions/achievements";
 
 type RpgPlayerProps = {
     gameId?: string;
@@ -135,7 +136,20 @@ export function RpgPlayer({
                 depthReached: endlessDepth,
             });
         }
-    }, [currentRunKey, gameId, isEndless, endlessDepth, player, turnsTaken, flags?.leaderboards_enabled]);
+        evaluateAndAwardAchievements({
+            turnsTaken,
+            isEndless,
+            endlessDepth,
+            solvedRiddleCount: solvedRiddleIds.length,
+        }).then((ach) => {
+            if (ach.newlyUnlockedTitles.length > 0) {
+                setRewardState((prev) => ({
+                    key: currentRunKey,
+                    message: `${prev?.message ? `${prev.message} • ` : ""}🏆 Trophy Unlocked: ${ach.newlyUnlockedTitles.join(", ")}!`,
+                }));
+            }
+        });
+    }, [currentRunKey, gameId, isEndless, endlessDepth, player, turnsTaken, flags?.leaderboards_enabled, solvedRiddleIds.length]);
     const activeTrack =
         currentFloor?.musicTrack ?? THEME_MUSIC_PRESETS[liveBlueprint.theme ?? "crypt"];
 

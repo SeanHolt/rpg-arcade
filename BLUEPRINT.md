@@ -115,6 +115,8 @@
 - `src/lib/rpg/achievements-defs.ts` — Catalog of 8 unlockable trophies (`first_blood`, `speedrunner`, `riddle_master`, `endless_survivor`, `abyss_walker`, `architect`, `pro_patron`, `veteran_adventurer`).
 - `src/actions/achievements.ts` — Server actions to evaluate stats/events, unlock new `UserAchievement` records, and fetch a user's trophy progress.
 - `src/components/profile/TrophyCabinetCard.tsx` — Visual trophy showcase rendering unlocked badges in glowing gold/emerald and locked achievements as silhouettes.
+- `src/app/profile/page.tsx` — Logged-in Adventurer Profile displaying Arcade Coins, Creator Pro badge, published dungeons count, best speedruns, and `<TrophyCabinetCard />`.
+- `src/app/u/[id]/page.tsx` — Public Creator & Player Profile displaying their published dungeons, leaderboard records, and `<TrophyCabinetCard />`.
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -154,5 +156,6 @@
 - [x] **Phase 42:** Multi-Phase Boss Transformations & Weather Particle Overlays (Creator Pro) completed.
 - [x] **Phase 43:** Pro Player Royal Skins, Gold Footstep Trail & Leaderboard Flair completed.
 - [x] **Phase 44:** Studio Pathfinding & Balance Validator completed.
-- [ ] **Phase 45:** Unlockable Achievements & Player Profile Trophies *(Step 45A — Current)*
-- [ ] **Phase 46:** Recruitable Dungeon Companions / Pets
+- [x] **Phase 45:** Unlockable Achievements & Player Profile Trophies completed (`UserAchievement`, `achievements.ts`, `TrophyCabinetCard.tsx`, `/profile`, `/u/[id]`).
+- [ ] **Phase 46:** Recruitable Dungeon Companions / Pets *(Next)*
+
