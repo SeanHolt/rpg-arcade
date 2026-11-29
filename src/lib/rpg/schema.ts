@@ -8,6 +8,7 @@ export const ItemTypeEnum = z.enum([
   "ring",
 ]);
 export type RpgItemType = z.infer<typeof ItemTypeEnum>;
+
 export const ElementTypeSchema = z
   .enum(["none", "fire", "ice", "venom"])
   .default("none");
@@ -41,7 +42,17 @@ const SpriteFieldSchema = z
     (val) => val.length <= 8 || val.startsWith("data:image/png;base64,"),
     "Sprite must be an emoji or a PNG data URL.",
   );
-
+const CompanionSchema = z.object({
+  id: z.string().min(1).max(40),
+  name: z.string().min(1).max(32),
+  sprite: SpriteFieldSchema.default("🐺"),
+  spriteFrame2: SpriteFieldSchema.optional(),
+  x: z.number().int().min(0).max(49),
+  y: z.number().int().min(0).max(49),
+  role: z.enum(["striker", "healer"]).default("striker"),
+  power: z.number().int().min(1).max(50).default(5),
+  recruitCost: z.number().int().min(0).max(500).default(0),
+});
 export const HeroClassSchema = z.object({
   id: z.string().min(1).max(40),
   name: z.string().min(1).max(30),
@@ -254,17 +265,18 @@ export const FloorSchema = z
     portals: z.array(PortalRuneSchema).max(12).optional(),
     secretWalls: z.array(SecretWallSchema).max(20).optional(),
     traps: z.array(FloorTrapSchema).max(30).optional(),
-  signs: z.array(SignSchema).max(15).optional(),
-  pushBlocks: z.array(PushBlockSchema).max(15).optional(),
-  pressurePlates: z.array(PressurePlateSchema).max(15).optional(),
-  levers: z.array(LeverSchema).max(15).optional(),
-  puzzleGates: z.array(PuzzleGateSchema).max(15).optional(),
+    signs: z.array(SignSchema).max(15).optional(),
+    pushBlocks: z.array(PushBlockSchema).max(15).optional(),
+    pressurePlates: z.array(PressurePlateSchema).max(15).optional(),
+    levers: z.array(LeverSchema).max(15).optional(),
+    puzzleGates: z.array(PuzzleGateSchema).max(15).optional(),
+    companions: z.array(CompanionSchema).max(6).optional(),
     enemies: z.array(EnemySchema).max(50).default([]),
     chests: z.array(ChestSchema).max(30).default([]),
     npcs: z.array(NpcSchema).max(20).default([]),
     stairways: z.array(StairwaySchema).max(20).default([]),
     musicTrack: FloorMusicSchema.optional(),
-     weather: WeatherTypeEnum.optional(),
+    weather: WeatherTypeEnum.optional(),
   })
   .refine(
     (floor) => {
@@ -434,3 +446,4 @@ export type RpgLever = z.infer<typeof LeverSchema>;
 export type RpgPuzzleGate = z.infer<typeof PuzzleGateSchema>;
 export type RpgBossPhase2 = z.infer<typeof BossPhase2Schema>;
 export type FloorWeatherType = z.infer<typeof WeatherTypeEnum>;
+export type RpgCompanion = z.infer<typeof CompanionSchema>;

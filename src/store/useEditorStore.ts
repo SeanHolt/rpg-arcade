@@ -3,6 +3,7 @@ import type {
   FloorWeatherType,
   RpgBlueprint,
   RpgChest,
+  RpgCompanion,
   RpgEnemy,
   RpgFloor,
   RpgFloorMusic,
@@ -99,6 +100,9 @@ type EditorStore = {
   removeHeroClass: (classId: string) => void;
   setClassStarterItems: (classId: string, items: RpgStarterItem[]) => void;
   setFloorMusic: (track?: RpgFloorMusic) => void;
+  toggleFloorCompanion: (x: number, y: number) => void;
+  updateFloorCompanion: (id: string, fields: Partial<RpgCompanion>) => void;
+  removeFloorCompanion: (id: string) => void;
 };
 
 export const useEditorStore = create<EditorStore>((set, get) => ({
@@ -616,6 +620,75 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         ...blueprint,
         floors: blueprint.floors.map((f) =>
           f.id === activeFloorId ? { ...f, musicTrack: track } : f,
+        ),
+      },
+    });
+  },
+  toggleFloorCompanion: (x, y) => {
+    const { blueprint, activeFloorId } = get();
+    set({
+      blueprint: {
+        ...blueprint,
+        floors: blueprint.floors.map((f) => {
+          if (f.id !== activeFloorId) return f;
+          if (f.grid.at(y)?.at(x) === "#") return f;
+          const list = f.companions ?? [];
+          const exists = list.some((c) => c.x === x && c.y === y);
+          if (!exists && list.length >= 6) return f;
+          return {
+            ...f,
+            companions: exists
+              ? list.filter((c) => !(c.x === x && c.y === y))
+              : [
+                  ...list,
+                  {
+                    id: `pet-${Date.now().toString(36)}-${x}-${y}`,
+                    name: "Battle Hound",
+                    sprite: "🐺",
+                    x,
+                    y,
+                    role: "striker",
+                    power: 5,
+                    recruitCost: 0,
+                  },
+                ],
+          };
+        }),
+      },
+    });
+  },
+
+  updateFloorCompanion: (id, fields) => {
+    const { blueprint, activeFloorId } = get();
+    set({
+      blueprint: {
+        ...blueprint,
+        floors: blueprint.floors.map((f) =>
+          f.id === activeFloorId
+            ? {
+                ...f,
+                companions: (f.companions ?? []).map((c) =>
+                  c.id === id ? { ...c, ...fields } : c,
+                ),
+              }
+            : f,
+        ),
+      },
+    });
+  },
+
+  removeFloorCompanion: (id) => {
+    const { blueprint, activeFloorId } = get();
+    set({
+      blueprint: {
+        ...blueprint,
+        floors: blueprint.floors.map((f) =>
+          f.id === activeFloorId
+            ? {
+                ...f,
+                companions: (f.companions ?? []).filter((c) => c.id !== id),
+              }
+            : f,
         ),
       },
     });

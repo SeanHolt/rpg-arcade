@@ -2,10 +2,11 @@
 
 import type { RpgBlueprint, RpgFloor } from "@/lib/rpg/schema";
 import type { ActiveEnemy, PlayerRuntimeState } from "@/lib/rpg/runtime-types";
+import type { ActiveCompanion } from "@/lib/rpg/companion-helpers";
 import { DUNGEON_THEMES, type ThemeId } from "@/lib/rpg/themes";
 import { resolveTileSprite } from "@/lib/rpg/tile-resolver";
+import { getBlockPosition, isPuzzleGateOpen, type CoordMap } from "@/lib/rpg/puzzle-helpers";
 import { SpriteDisplay } from "@/components/game/SpriteDisplay";
-import { CoordMap, getBlockPosition, isPuzzleGateOpen } from "@/lib/rpg/puzzle-helpers";
 
 type Props = {
   floor: RpgFloor;
@@ -20,8 +21,9 @@ type Props = {
   brokenWalls?: string[];
   blockPositions?: CoordMap;
   pulledLevers?: string[];
-  onAttackEnemy?: (enemyId: string) => void;
   goldTrail?: string[];
+  activeCompanion?: ActiveCompanion | null;
+  onAttackEnemy?: (enemyId: string) => void;
 };
 
 export function DungeonGrid({
@@ -38,10 +40,11 @@ export function DungeonGrid({
   blockPositions = {},
   pulledLevers = [],
   goldTrail = [],
+  activeCompanion = null,
   onAttackEnemy,
 }: Props) {
   const theme = DUNGEON_THEMES[themeId ?? "crypt"] ?? DUNGEON_THEMES.crypt;
-  const cols = floor.grid?.length ?? 10;
+  const cols = floor.grid.at(0)?.length ?? 10;
 
   return (
     <div
@@ -52,7 +55,7 @@ export function DungeonGrid({
         row.split("").map((tile, x) => {
           const tileKey = `${floor.id}:${x},${y}`;
           const isVisible = !fogOfWar || exploredTiles.includes(tileKey);
-        
+
           if (!isVisible) {
             return (
               <div
@@ -65,7 +68,16 @@ export function DungeonGrid({
           }
 
           const isPlayer = player.x === x && player.y === y;
-          const hasGoldTrail = !isPlayer && goldTrail.includes(tileKey);
+          const isTrailingPet = Boolean(
+            activeCompanion &&
+              activeCompanion.currentX === x &&
+              activeCompanion.currentY === y &&
+              !isPlayer
+          );
+          const floorPet = !activeCompanion
+            ? (floor.companions ?? []).find((c) => c.x === x && c.y === y)
+            : undefined;
+
           const enemy = enemies.find((e) => e.x === x && e.y === y && e.currentHp > 0);
           const npc = (floor.npcs ?? []).find((n) => n.x === x && n.y === y);
           const chest = (floor.chests ?? []).find(
@@ -74,10 +86,24 @@ export function DungeonGrid({
           const prop = (floor.props ?? []).find((p) => p.x === x && p.y === y);
           const portal = (floor.portals ?? []).find((pt) => pt.x === x && pt.y === y);
           const trap = (floor.traps ?? []).find((tr) => tr.x === x && tr.y === y);
-          const sign = (floor.signs ?? []).find((s) => s.x === x && s.y === y);
           const secretWall = (floor.secretWalls ?? []).find((sw) => sw.x === x && sw.y === y);
           const isBrokenWall = Boolean(secretWall && brokenWalls.includes(secretWall.id));
+          const sign = (floor.signs ?? []).find((s) => s.x === x && s.y === y);
+          const pushBlock = (floor.pushBlocks ?? []).find((b) => {
+            const p = getBlockPosition(b, blockPositions);
+            return p.x === x && p.y === y;
+          });
+          const plate = (floor.pressurePlates ?? []).find((p) => p.x === x && p.y === y);
+          const lever = (floor.levers ?? []).find((l) => l.x === x && l.y === y);
+          const gate = (floor.puzzleGates ?? []).find((g) => g.x === x && g.y === y);
+          const gateOpen = gate
+            ? isPuzzleGateOpen(floor, gate.id, blockPositions, pulledLevers, {
+                x: player.x,
+                y: player.y,
+              })
+            : false;
 
+          const hasGoldTrail = !isPlayer && goldTrail.includes(tileKey);
           const dist = Math.abs(player.x - x) + Math.abs(player.y - y);
           const canRangedHit =
             Boolean(enemy) &&
@@ -102,19 +128,15 @@ export function DungeonGrid({
               : trap?.trapType === "lava_crack"
                 ? "🌋"
                 : "⚙️";
-          const pushBlock = (floor.pushBlocks ?? []).find((b) => { const p = getBlockPosition(b, blockPositions); return p.x === x && p.y === y; });
-          const plate = (floor.pressurePlates ?? []).find((p) => p.x === x && p.y === y);
-          const lever = (floor.levers ?? []).find((l) => l.x === x && l.y === y);
-          const gate = (floor.puzzleGates ?? []).find((g) => g.x === x && g.y === y);
 
           return (
             <div
               key={`${x}-${y}`}
               onClick={() => canRangedHit && enemy && onAttackEnemy?.(enemy.id)}
               title={canRangedHit ? `Click to shoot ${enemy?.name}` : undefined}
-              className={`relative flex h-9 w-9 items-center justify-center rounded transition ${hasGoldTrail ? "ring-1 ring-amber-400/60 bg-amber-500/15" : ""} ${baseBg} ${
-                canRangedHit ? "cursor-crosshair ring-2 ring-amber-400" : "" 
-              }`}
+              className={`relative flex h-9 w-9 items-center justify-center rounded transition ${baseBg} ${
+                hasGoldTrail ? "ring-1 ring-amber-400/60 bg-amber-500/15" : ""
+              } ${canRangedHit ? "cursor-crosshair ring-2 ring-amber-400" : ""}`}
             >
               {baseSprite && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-85">
@@ -140,6 +162,18 @@ export function DungeonGrid({
                     frame2={player.spriteFrame2}
                     alt={player.name}
                   />
+                ) : isTrailingPet && activeCompanion ? (
+                  <SpriteDisplay
+                    sprite={activeCompanion.sprite}
+                    frame2={activeCompanion.spriteFrame2}
+                    alt={activeCompanion.name}
+                  />
+                ) : floorPet ? (
+                  <SpriteDisplay
+                    sprite={floorPet.sprite}
+                    frame2={floorPet.spriteFrame2}
+                    alt={floorPet.name}
+                  />
                 ) : enemy ? (
                   <SpriteDisplay
                     sprite={enemy.sprite}
@@ -154,6 +188,20 @@ export function DungeonGrid({
                   />
                 ) : chest ? (
                   <SpriteDisplay sprite={customSprites?.chest ?? theme.chestIcon} alt="Chest" />
+                ) : pushBlock ? (
+                  <span className="text-lg">📦</span>
+                ) : gate ? (
+                  <span title={gate.label} className="text-lg">
+                    {gateOpen ? "🔓" : "🚧"}
+                  </span>
+                ) : sign ? (
+                  <span title={sign.title} className="text-lg">
+                    📜
+                  </span>
+                ) : lever ? (
+                  <span className="text-lg">🕹️</span>
+                ) : plate ? (
+                  <span className="text-sm">🔘</span>
                 ) : portal ? (
                   <span
                     title={`Portal → (${portal.targetX}, ${portal.targetY})`}
@@ -175,16 +223,7 @@ export function DungeonGrid({
                   <span title="Cracked Wall" className="text-xs opacity-40">
                     🧱
                   </span>
-                )
-                : sign ? (<span title={`Sign`} className="text-sm opacity-90">📜</span>)
-                : pushBlock ? (<span title="Push block" className="text-sm opacity-90">📦</span>)
-                : plate ? (<span title="Plate" className="text-sm opacity-90">🔘</span>)
-                : lever ? (<span title="Lever" className="text-sm opacity-90">🕹️</span>)
-                : gate && !isPuzzleGateOpen(floor, gate.id, blockPositions, pulledLevers, {x: player.x, y: player.y}) ?
-                (<span title="Closed Gate" className="text-sm opacity-90">🚧</span>)
-                : gate && isPuzzleGateOpen(floor, gate.id, blockPositions, pulledLevers, { x: player.x, y: player.y}) ?
-                (<span title="Open Gate" className="text-sm opacity-90">🔓</span>)
-                : effectiveTile === "S" ? (
+                ) : effectiveTile === "S" ? (
                   <SpriteDisplay sprite={customSprites?.stairs ?? theme.stairsIcon} alt="Stairs" />
                 ) : effectiveTile === "H" && !usedShrines.includes(tileKey) ? (
                   <SpriteDisplay

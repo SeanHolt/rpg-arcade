@@ -19,6 +19,7 @@ export function StudioGrid() {
     toggleSecretWall,
     toggleFloorTrap,
     togglePuzzleElement,
+    toggleFloorCompanion,
   } = useEditorStore();
   const [isPainting, setIsPainting] = useState(false);
 
@@ -40,6 +41,10 @@ export function StudioGrid() {
     }
     if (activeTool === "trap") {
       if (isClickStart) toggleFloorTrap(x, y);
+      return;
+    }
+    if ((activeTool as string) === "companion") {
+      if (isClickStart) toggleFloorCompanion(x, y);
       return;
     }
     if (PUZZLE_TOOLS.includes(activeTool)) {
@@ -71,6 +76,7 @@ export function StudioGrid() {
             const enemy = floor.enemies.find((e) => e.x === x && e.y === y);
             const chest = (floor.chests ?? []).find((c) => c.x === x && c.y === y);
             const npc = (floor.npcs ?? []).find((n) => n.x === x && n.y === y);
+            const companion = (floor.companions ?? []).find((c) => c.x === x && c.y === y);
             const prop = (floor.props ?? []).find((p) => p.x === x && p.y === y);
             const portal = (floor.portals ?? []).find((pt) => pt.x === x && pt.y === y);
             const secretWall = (floor.secretWalls ?? []).find(
@@ -146,6 +152,8 @@ export function StudioGrid() {
                     />
                   ) : npc ? (
                     <SpriteDisplay sprite={npc.sprite} sizeClass="h-6 w-6" />
+                  ) : companion ? (
+                    <SpriteDisplay sprite={companion.sprite} sizeClass="h-6 w-6" />
                   ) : sign ? (
                     <span title={sign.title} className="text-sm">
                       📜

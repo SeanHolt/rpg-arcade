@@ -117,6 +117,9 @@
 - `src/components/profile/TrophyCabinetCard.tsx` — Visual trophy showcase rendering unlocked badges in glowing gold/emerald and locked achievements as silhouettes.
 - `src/app/profile/page.tsx` — Logged-in Adventurer Profile displaying Arcade Coins, Creator Pro badge, published dungeons count, best speedruns, and `<TrophyCabinetCard />`.
 - `src/app/u/[id]/page.tsx` — Public Creator & Player Profile displaying their published dungeons, leaderboard records, and `<TrophyCabinetCard />`.
+- `src/lib/rpg/schema.ts` — Added `CompanionSchema` (`id`, `name`, `sprite`, `spriteFrame2?`, `x`, `y`, `role: "striker" | "healer"`, `power`, `recruitCost`) and `companions` array to `FloorSchema`.
+- `src/lib/rpg/companion-helpers.ts` — Pure helpers resolving companion trailing movement (`x, y` following the hero's previous tile) and end-of-turn companion actions (`striker` deals `power` damage to an adjacent enemy; `healer` restores `power` HP when injured).
+- `src/components/studio/CompanionsCard.tsx` — Visual Studio tool to place and customize recruitable pets/allies (`🐺 Battle Hound`, `🧚 Healing Fairy`, `🤖 Clockwork Turret`, or custom 16×16 pixel sprites).
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -156,6 +159,7 @@
 - [x] **Phase 42:** Multi-Phase Boss Transformations & Weather Particle Overlays (Creator Pro) completed.
 - [x] **Phase 43:** Pro Player Royal Skins, Gold Footstep Trail & Leaderboard Flair completed.
 - [x] **Phase 44:** Studio Pathfinding & Balance Validator completed.
-- [x] **Phase 45:** Unlockable Achievements & Player Profile Trophies completed (`UserAchievement`, `achievements.ts`, `TrophyCabinetCard.tsx`, `/profile`, `/u/[id]`).
-- [ ] **Phase 46:** Recruitable Dungeon Companions / Pets *(Next)*
+- [x] **Phase 45:** Unlockable Achievements & Player Profile Trophies completed.
+- [x] **Phase 46:** Recruitable Dungeon Companions / Pets completed (`CompanionSchema`, `companion-helpers.ts`, `CompanionsCard.tsx`, trailing movement & auto-combat/heal in `useGameStore.ts`, rendered on `DungeonGrid.tsx` & `StudioGrid.tsx`).
+
 
