@@ -23,6 +23,7 @@ type Props = {
   pulledLevers?: string[];
   goldTrail?: string[];
   activeCompanion?: ActiveCompanion | null;
+  ghostPos?: { x: number; y: number } | null;
   onAttackEnemy?: (enemyId: string) => void;
 };
 
@@ -41,6 +42,7 @@ export function DungeonGrid({
   pulledLevers = [],
   goldTrail = [],
   activeCompanion = null,
+  ghostPos = null,
   onAttackEnemy,
 }: Props) {
   const theme = DUNGEON_THEMES[themeId ?? "crypt"] ?? DUNGEON_THEMES.crypt;
@@ -68,6 +70,7 @@ export function DungeonGrid({
           }
 
           const isPlayer = player.x === x && player.y === y;
+          const isGhost = Boolean(ghostPos && ghostPos.x === x && ghostPos.y === y && !isPlayer);
           const isTrailingPet = Boolean(
             activeCompanion &&
               activeCompanion.currentX === x &&
@@ -153,6 +156,15 @@ export function DungeonGrid({
                     sizeClass="h-7 w-7"
                   />
                 </div>
+              )}
+
+              {isGhost && (
+                <span
+                  title="#1 Speedrun Ghost"
+                  className="pointer-events-none absolute -top-1 -right-1 z-20 animate-bounce text-sm opacity-80"
+                >
+                  👻
+                </span>
               )}
 
               <div className="relative z-10 flex items-center justify-center">

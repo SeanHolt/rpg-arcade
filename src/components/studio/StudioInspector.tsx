@@ -16,6 +16,7 @@ import { HazardsCard } from "./HazardsCard";
 import { PuzzlesCard } from "./PuzzlesCard";
 import { BossPhase2Editor } from "./BossPhase2Editor";
 import { DungeonValidatorCard } from "./DungeonValidatorCard";
+import { BossDialogueEditor } from "./BossDialogueEditor";
 
 type TileSlot = "wall" | "floor" | "stairs" | "shrine" | "chest";
 
@@ -327,6 +328,10 @@ export function StudioInspector({ isPro = false }: { isPro?: boolean }) {
                     </label>
                     <EnemyAiEditor enemy={enemy} onUpdate={(fields) => updateEnemy(enemy.id, fields)} />
                     <BossPhase2Editor enemy={enemy} isPro={isPro} onUpdate={(fields) => updateEnemy(enemy.id, fields)} />
+                    <BossDialogueEditor
+                        enemy={enemy}
+                        onUpdate={(fields) => updateEnemy(enemy.id, fields)}
+                    />
                 </div>
             )}
 

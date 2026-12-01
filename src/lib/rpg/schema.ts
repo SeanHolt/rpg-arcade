@@ -98,6 +98,8 @@ export const EnemySchema = z.object({
   aiBehavior: z.enum(["stationary", "patrol", "hunter"]).default("stationary"),
   specialAttack: EnemySpecialSchema.optional(),
   phase2: BossPhase2Schema.optional(),
+  introTaunt: z.string().max(140).optional(),
+  defeatLine: z.string().max(140).optional(),
 });
 
 export const ChestSchema = z.object({

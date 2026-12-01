@@ -120,6 +120,24 @@
 - `src/lib/rpg/schema.ts` — Added `CompanionSchema` (`id`, `name`, `sprite`, `spriteFrame2?`, `x`, `y`, `role: "striker" | "healer"`, `power`, `recruitCost`) and `companions` array to `FloorSchema`.
 - `src/lib/rpg/companion-helpers.ts` — Pure helpers resolving companion trailing movement (`x, y` following the hero's previous tile) and end-of-turn companion actions (`striker` deals `power` damage to an adjacent enemy; `healer` restores `power` HP when injured).
 - `src/components/studio/CompanionsCard.tsx` — Visual Studio tool to place and customize recruitable pets/allies (`🐺 Battle Hound`, `🧚 Healing Fairy`, `🤖 Clockwork Turret`, or custom 16×16 pixel sprites).
+- `src/components/arcade/ArcadeBrowser.tsx` — Client-side interactive Home Arcade browser featuring a **🔥 Trending Top 3** spotlight, real-time keyword search, difficulty filter pills (`All`, `Easy`, `Normal`, `Hard`), theme filter pills (`crypt`, `scifi`, `pirate`, `magma`), and `Following Only` toggle.
+- `src/components/game/CombatHelpModal.tsx` — Interactive in-game field manual modal (`?` shortcut or HUD button) documenting keyboard controls (`WASD`/Arrows, `Space`, `Q`, `?`, `Esc`), elemental status effects, dungeon puzzles, traps, and companions.
+- `src/lib/rpg/endless-mutators.ts` — Deterministic seed hashing, PRNG helpers, 4 Endless Mode mutator definitions (`glass_cannon`, `iron_fortress`, `blindfolded`, `gold_rush`), and `applyEndlessMutatorsToBlueprint()`.
+- `src/components/game/EndlessMutatorBar.tsx` — Interactive Seed & Mutator Challenge setup bar on `/endless` (supporting custom shareable seeds & multi-mutator stacking for `isPro` players).
+- `src/components/game/MapLegendModal.tsx` — Interactive visual legend modal defining every tile, hazard, puzzle, portal, and entity icon appearing on the dungeon map.
+- `src/components/game/useDungeonEffects.ts` — Custom hook encapsulating keyboard shortcuts (`WASD`/Arrows, `Space`, `Q`, `?`, `Esc`), chiptune background music lifecycle, Pro gold trail tracking, and victory rewards/leaderboard/achievement submission.
+- `src/components/game/GameHudHeader.tsx` — Top dungeon HUD header bar with floor/turn counters, **🗺️ Map Legend**, **❓ Guide (?)**, Sound toggle, Save Progress, and Restart buttons.
+- `src/components/game/RunOutcomeOverlay.tsx` — Victory, Endless Depth Descend, and Defeat overlay card rendered over the dungeon grid.
+- `src/lib/rpg/daily-generator.ts` — Deterministic `YYYY-MM-DD` seeded PRNG (`mulberry32`) and Daily Challenge dungeon builder (`createDailyBlueprint`).
+- `src/actions/daily-challenge.ts` — Server actions for Daily Challenge score submission, 24-hour Daily Leaderboard queries, and consecutive Daily Streak calculation.
+- `src/components/game/DailyClientShell.tsx` — Client shell rendering today's Daily Challenge run and streak banner.
+- `src/app/daily/page.tsx` — Dedicated `/daily` route featuring today's seeded dungeon, the player's Daily Streak badge, and Today's Top 10 Leaderboard.
+- `src/components/game/TouchControlPad.tsx` — Compact, responsive D-Pad (`▲`, `▼`, `◄`, `►`) and action bar (`🏹 Shoot`, `⚡ Skill`) rendered below the dungeon grid (`md:hidden` by default, with a toggle to show on desktop too).
+- `src/lib/rpg/schema.ts` — Added optional `introTaunt` and `defeatLine` strings to `EnemySchema` for boss storytelling.
+- `src/components/game/BossTauntBanner.tsx` — Classic RPG boss speech banner displayed below `<DungeonGrid />` when approaching a boss (`<= 4` tiles) or upon defeating it.
+- `src/components/studio/BossDialogueEditor.tsx` — Visual Studio inspector editor for configuring a boss's `introTaunt` and `defeatLine`.
+- `vitest.config.ts` & `tests/unit/*.test.ts` — Fast unit test suite covering BFS dungeon pathfinding validation, boss Phase 2 transformations, puzzle gate unlocking, ghost replay serialization, and seeded daily/endless generators.
+- `playwright.config.ts` & `tests/e2e/arcade.spec.ts` — End-to-end browser tests verifying Home Arcade search/filters, Daily Challenge dungeon loading, Endless Mode mutators, and Visual Studio rendering.
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -161,5 +179,17 @@
 - [x] **Phase 44:** Studio Pathfinding & Balance Validator completed.
 - [x] **Phase 45:** Unlockable Achievements & Player Profile Trophies completed.
 - [x] **Phase 46:** Recruitable Dungeon Companions / Pets completed (`CompanionSchema`, `companion-helpers.ts`, `CompanionsCard.tsx`, trailing movement & auto-combat/heal in `useGameStore.ts`, rendered on `DungeonGrid.tsx` & `StudioGrid.tsx`).
+- [x] **Phase 47:** Arcade Search, Theme & Difficulty Filters + Trending Shelf completed.
+- [x] **Phase 48:** Interactive Combat & Keyboard Shortcut Help Overlay (`?` Modal) completed (`CombatHelpModal.tsx`, wired into `RpgPlayer.tsx`).
+- [x] **Phase 49:** Endless Mode Custom Seeds & Mutator Challenges completed (`endless-mutators.ts`, `EndlessMutatorBar.tsx`, `EndlessClientShell.tsx`).
+- [x] **Phase 50:** Interactive Map Icon Legend Modal (`MapLegendModal.tsx` + HUD trigger in `RpgPlayer.tsx`).
+- [x] **Phase 51:** Daily Seeded Dungeon Challenge & Streak Leaderboard completed.
+- [x] **Phase 52:** Ghost Run Replays ("Race #1 Shadow Phantoms") completed (`ghost-replay.ts`, `ghost-replays.ts`, `useDungeonEffects.ts`, `GameHudHeader.tsx`, `DungeonGrid.tsx`, `src/app/play/[id]/page.tsx`).
+- [x] **Phase 53:** Mobile Touch D-Pad & Action Bar completed.
+- [x] **Phase 54:** Interactive Boss Dialogue & Mid-Fight Taunts completed (`BossTauntBanner.tsx`, `BossDialogueEditor.tsx`).
+- [x] **Phase 55:** Full End-to-End Production Deployment & QA Checklist completed — **All 55 Phases Production Ready!**
+- [x] **Phase 56:** Unit Testing (Vitest) & End-to-End Testing (Playwright) completed.
+
+
 
 

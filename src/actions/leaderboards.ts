@@ -25,6 +25,7 @@ export async function submitRunScore(input: {
   heroLevel: number;
   turnsTaken: number;
   depthReached: number;
+  replayJson?: string;
 }) {
   if (!(await isFeatureEnabled("leaderboards_enabled"))) {
     return { saved: false };
@@ -65,6 +66,7 @@ export async function submitRunScore(input: {
         heroLevel: input.heroLevel,
         turnsTaken: safeTurns,
         depthReached: 1,
+        replayJson: input.replayJson,
       },
     });
     revalidatePath(`/play/${input.gameId}`);
@@ -74,7 +76,9 @@ export async function submitRunScore(input: {
   }
 }
 
-export async function getDungeonLeaderboard(gameId: string): Promise<LeaderboardRow[]> {
+export async function getDungeonLeaderboard(
+  gameId: string,
+): Promise<LeaderboardRow[]> {
   if (!(await isFeatureEnabled("leaderboards_enabled"))) return [];
 
   const rows = await prisma.runScore.findMany({
@@ -102,7 +106,11 @@ export async function getEndlessLeaderboard(): Promise<LeaderboardRow[]> {
 
   const rows = await prisma.runScore.findMany({
     where: { mode: "endless" },
-    orderBy: [{ depthReached: "desc" }, { turnsTaken: "asc" }, { createdAt: "asc" }],
+    orderBy: [
+      { depthReached: "desc" },
+      { turnsTaken: "asc" },
+      { createdAt: "asc" },
+    ],
     take: 10,
     include: { user: { select: { name: true, isPro: true } } },
   });

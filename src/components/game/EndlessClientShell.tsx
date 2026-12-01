@@ -1,9 +1,16 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { createEndlessBlueprint } from "@/lib/rpg/endless-generator";
+import {
+  applyEndlessMutatorsToBlueprint,
+  generateRandomSeedCode,
+  type EndlessMutatorId,
+} from "@/lib/rpg/endless-mutators";
 import type { RpgBlueprint } from "@/lib/rpg/schema";
 import type { FeatureFlagsMap } from "@/lib/feature-flag-defs";
+import { useGameStore } from "@/store/useGameStore";
+import { EndlessMutatorBar } from "./EndlessMutatorBar";
 import { RpgPlayer } from "./RpgPlayer";
 import { ENDLESS_SAVE_KEY, type SavedRunData } from "./SaveRunControls";
 
@@ -15,12 +22,16 @@ type Props = {
 };
 
 export function EndlessClientShell({ isLoggedIn, cloudSave, flags, isPro }: Props) {
-  const [blueprint, setBlueprint] = useState<RpgBlueprint | null>(null);
+  const [baseBlueprint, setBaseBlueprint] = useState<RpgBlueprint | null>(null);
   const [savedRun, setSavedRun] = useState<SavedRunData | undefined>(cloudSave);
+  const [seed, setSeed] = useState<string>(() => generateRandomSeedCode());
+  const [activeMutators, setActiveMutators] = useState<EndlessMutatorId[]>([]);
+
+  const status = useGameStore((s) => s.status);
 
   useEffect(() => {
     startTransition(() => {
-      setBlueprint(createEndlessBlueprint());
+      setBaseBlueprint(createEndlessBlueprint());
       if (!isLoggedIn) {
         const raw = localStorage.getItem(ENDLESS_SAVE_KEY);
         if (raw) {
@@ -35,19 +46,46 @@ export function EndlessClientShell({ isLoggedIn, cloudSave, flags, isPro }: Prop
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!blueprint) {
+  const handleToggleMutator = (id: EndlessMutatorId) => {
+    setActiveMutators((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((m) => m !== id);
+      }
+      // Creator Pro players can stack multiple mutators; free players can run 1 at a time
+      return isPro ? [...prev, id] : [id];
+    });
+  };
+
+  const configuredBlueprint = useMemo(() => {
+    if (!baseBlueprint) return null;
+    return applyEndlessMutatorsToBlueprint(baseBlueprint, seed, activeMutators);
+  }, [baseBlueprint, seed, activeMutators]);
+
+  if (!configuredBlueprint) {
     return <div className="h-96 animate-pulse rounded-xl border border-zinc-800 bg-zinc-900" />;
   }
 
   return (
-    <RpgPlayer
-      blueprint={blueprint}
-      authorName="Procedural Dungeon Engine"
-      isEndless
-      isPro={isPro}
-      isLoggedIn={isLoggedIn}
-      savedRun={savedRun}
-      flags={flags}
-    />
+    <div>
+      {status === "selecting" && (
+        <EndlessMutatorBar
+          seed={seed}
+          onChangeSeed={setSeed}
+          activeMutators={activeMutators}
+          onToggleMutator={handleToggleMutator}
+          isPro={isPro}
+        />
+      )}
+
+      <RpgPlayer
+        blueprint={configuredBlueprint}
+        authorName="Procedural Dungeon Engine"
+        isEndless
+        isPro={isPro}
+        isLoggedIn={isLoggedIn}
+        savedRun={savedRun}
+        flags={flags}
+      />
+    </div>
   );
 }
