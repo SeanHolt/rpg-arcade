@@ -140,6 +140,9 @@
 - `playwright.config.ts` & `tests/e2e/arcade.spec.ts` — End-to-end browser tests verifying Home Arcade search/filters, Daily Challenge dungeon loading, Endless Mode mutators, and Visual Studio rendering.
 - `src/lib/rpg/theme-pack-helpers.ts` — Serializes/parses `ThemePackPayload` bundles (custom wall/floor/stairs/chest/enemy sprites + chiptune `RpgFloorMusic`) stored inside `MarketplaceAsset` (`category: "theme_pack"`).
 - `src/components/marketplace/ThemePackBuilderCard.tsx` — Creator bundle publisher allowing creators to package custom pixel sprites and a chiptune track into a sellable Theme Pack.
+- `src/lib/rpg/schema.ts` — Extended `FloorMusicSchema` with `bassEnabled` and `drumPattern` (`"none" | "march" | "boss_rush" | "ambient"`).
+- `src/lib/audio/music-sequencer.ts` — Added multi-channel Web Audio synthesis for 1-octave-down triangle sub-basslines and 8-bit kick/noise-snare drum patterns.
+- `src/components/studio/MusicSequencerCard.tsx` — Added Creator Pro multi-channel synth controls (`bassEnabled` toggle & `drumPattern` selector).
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -192,3 +195,4 @@
 - [x] **Phase 55:** Full End-to-End Production Deployment & QA Checklist completed — **All 55 Phases Production Ready!**
 - [x] **Phase 56:** Unit Testing (Vitest) & End-to-End Testing (Playwright) completed.
 - [x] **Phase 57:** Community Sprite & Music Theme Packs completed (`pack-schema.ts`, `CreatePackModal.tsx`, `MarketplaceFeed.tsx`, `OwnedPacksBar.tsx`).
+- [x] **Phase 58:** Pro Chiptune Bassline & Drum Track Layer (Creator Pro) completed.

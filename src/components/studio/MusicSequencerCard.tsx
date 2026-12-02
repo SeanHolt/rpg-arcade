@@ -10,10 +10,17 @@ type Props = {
   floorName: string;
   themeId?: ThemeId;
   musicTrack?: RpgFloorMusic;
+  isPro?: boolean;
   onChange: (track?: RpgFloorMusic) => void;
 };
 
-export function MusicSequencerCard({ floorName, themeId = "crypt", musicTrack, onChange }: Props) {
+export function MusicSequencerCard({
+  floorName,
+  themeId = "crypt",
+  musicTrack,
+  isPro = false,
+  onChange,
+}: Props) {
   const [previewing, setPreviewing] = useState(false);
   const activeTrack = musicTrack ?? THEME_MUSIC_PRESETS[themeId];
 
@@ -90,6 +97,56 @@ export function MusicSequencerCard({ floorName, themeId = "crypt", musicTrack, o
             <option value="sawtooth">Sawtooth (Boss Grit)</option>
           </select>
         </label>
+      </div>
+
+      {/* Creator Pro Multi-Channel Bassline & Drum Layer */}
+      <div className="space-y-2 rounded-lg border border-amber-700/50 bg-amber-950/20 p-2.5">
+        <div className="flex items-center justify-between">
+          <span className="font-bold text-amber-300">
+            👑 Pro Multi-Channel Bass &amp; Drums
+          </span>
+          {!isPro && (
+            <a href="/billing" className="text-[11px] font-semibold text-amber-200 underline">
+              Unlock Pro →
+            </a>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <label className="flex items-center gap-2 rounded border border-zinc-800 bg-zinc-950 px-2 py-1.5">
+            <input
+              type="checkbox"
+              disabled={!isPro}
+              checked={Boolean(activeTrack.bassEnabled)}
+              onChange={(e) =>
+                updateTrack({
+                  ...activeTrack,
+                  bassEnabled: e.target.checked,
+                })
+              }
+            />
+            <span className={!isPro ? "opacity-50" : "text-zinc-200"}>
+              🎸 Sub-Bassline
+            </span>
+          </label>
+
+          <select
+            disabled={!isPro}
+            value={activeTrack.drumPattern ?? "none"}
+            onChange={(e) =>
+              updateTrack({
+                ...activeTrack,
+                drumPattern: e.target.value as RpgFloorMusic["drumPattern"],
+              })
+            }
+            className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-zinc-200 disabled:opacity-50"
+          >
+            <option value="none">🥁 Drums: Off</option>
+            <option value="march">🥁 Dungeon March</option>
+            <option value="boss_rush">🥁 Boss Rush Beat</option>
+            <option value="ambient">🥁 Cavern Pulse</option>
+          </select>
+        </div>
       </div>
 
       <div>

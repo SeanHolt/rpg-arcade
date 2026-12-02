@@ -111,6 +111,7 @@ export function StudioInspector({ isPro = false }: { isPro?: boolean }) {
                 </div>
                 <MusicSequencerCard
                     floorName={floor.name}
+                    isPro={isPro}
                     themeId={blueprint.theme}
                     musicTrack={floor.musicTrack}
                     onChange={setFloorMusic}

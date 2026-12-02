@@ -26,7 +26,7 @@ export function RunOutcomeOverlay({
   onReset,
 }: Props) {
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-start rounded-xl bg-zinc-950/90 px-6 pt-14 text-center backdrop-blur-sm">
+    <div className="absolute inset-0 z-40 flex flex-col items-center justify-start rounded-xl bg-zinc-950/90 px-6 pt-14 text-center backdrop-blur-sm">
       <div className="text-5xl">{status === "victory" ? "🏆" : "💀"}</div>
       <h2 className="mt-3 text-2xl font-bold text-zinc-100">
         {status === "victory"

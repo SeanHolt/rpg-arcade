@@ -177,6 +177,8 @@ export const FloorMusicSchema = z.object({
   tempoBpm: z.number().int().min(70).max(200).default(120),
   waveform: z.enum(["triangle", "square", "sawtooth"]).default("triangle"),
   notes: z.array(MusicNoteEnum).length(8),
+  bassEnabled: z.boolean().optional(),
+  drumPattern: z.enum(["none", "march", "boss_rush", "ambient"]).optional(),
 });
 export const PortalRuneSchema = z.object({
   id: z.string().min(1).max(40),

@@ -1,6 +1,11 @@
 "use client";
 
-import { ROYAL_SKINS, type RoyalSkinId } from "@/lib/rpg/royal-skins";
+import { useEffect, useState } from "react";
+import {
+  ROYAL_SKINS,
+  renderRoyalSkinPng,
+  type RoyalSkinId,
+} from "@/lib/rpg/royal-skins";
 import { SpriteDisplay } from "./SpriteDisplay";
 
 type Props = {
@@ -10,6 +15,13 @@ type Props = {
 };
 
 export function RoyalSkinPicker({ isPro, selectedSkin, onSelect }: Props) {
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHydrated(true);
+  }, []);
+
   return (
     <div className="space-y-2.5 rounded-xl border border-amber-700/50 bg-amber-950/20 p-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,6 +55,7 @@ export function RoyalSkinPicker({ isPro, selectedSkin, onSelect }: Props) {
 
         {ROYAL_SKINS.map((skin) => {
           const active = isPro && selectedSkin === skin.id;
+          const spriteSrc = hydrated ? renderRoyalSkinPng(skin.id) : skin.fallbackEmoji;
           return (
             <button
               key={skin.id}
@@ -55,7 +68,7 @@ export function RoyalSkinPicker({ isPro, selectedSkin, onSelect }: Props) {
                   : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700"
               } disabled:opacity-50`}
             >
-              <SpriteDisplay sprite={skin.sprite} sizeClass="h-7 w-7" />
+              <SpriteDisplay sprite={spriteSrc} sizeClass="h-7 w-7" />
               <span className="mt-1 font-semibold">{skin.label}</span>
             </button>
           );

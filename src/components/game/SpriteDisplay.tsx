@@ -29,7 +29,6 @@ export function SpriteDisplay({
 
   if (activeSprite.startsWith("data:image/")) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={activeSprite}
         alt={alt}

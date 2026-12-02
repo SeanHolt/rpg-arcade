@@ -5,6 +5,14 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { RpgBlueprintSchema } from "../src/lib/rpg/schema";
 import { SAMPLE_DUNGEON } from "../src/lib/rpg/sample-dungeon";
 import { SHOWCASE_DUNGEON } from "../src/lib/rpg/showcase-dungeon";
+import {
+  PIRATE_SHOWCASE_DUNGEON,
+  SCIFI_SHOWCASE_DUNGEON,
+} from "../src/lib/rpg/showcase-packs-a";
+import {
+  CRYPT_SHOWCASE_DUNGEON,
+  MAGMA_SHOWCASE_DUNGEON,
+} from "../src/lib/rpg/showcase-packs-b";
 
 const connectionString = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
 const adapter = new PrismaBetterSqlite3({ url: connectionString });
@@ -17,17 +25,23 @@ async function main() {
 
   const demoUser = await prisma.user.upsert({
     where: { email: "architect@rpgarcade.dev" },
-    update: {},
+    update: { isPro: true },
     create: {
       name: "DungeonArchitect",
       email: "architect@rpgarcade.dev",
       password: hashedPassword,
+      isPro: true,
+      coins: 500,
     },
   });
 
   const blueprints = [
     { data: SAMPLE_DUNGEON, initialPlays: 42 },
     { data: SHOWCASE_DUNGEON, initialPlays: 128 },
+    { data: SCIFI_SHOWCASE_DUNGEON, initialPlays: 96 },
+    { data: PIRATE_SHOWCASE_DUNGEON, initialPlays: 84 },
+    { data: MAGMA_SHOWCASE_DUNGEON, initialPlays: 112 },
+    { data: CRYPT_SHOWCASE_DUNGEON, initialPlays: 73 },
   ];
 
   for (const item of blueprints) {
@@ -54,7 +68,16 @@ async function main() {
       });
       console.log(`✅ Created game: "${validated.title}"`);
     } else {
-      console.log(`⏭️ Skipped existing game: "${validated.title}"`);
+      await prisma.game.update({
+        where: { id: existing.id },
+        data: {
+          description: validated.description,
+          difficulty: validated.difficulty,
+          floorCount: validated.floors.length,
+          gameData: JSON.stringify(validated),
+        },
+      });
+      console.log(`🔄 Updated existing game: "${validated.title}"`);
     }
   }
 
