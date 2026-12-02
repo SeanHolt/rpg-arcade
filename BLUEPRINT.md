@@ -145,6 +145,9 @@
 - `src/components/studio/MusicSequencerCard.tsx` — Added Creator Pro multi-channel synth controls (`bassEnabled` toggle & `drumPattern` selector).
 - `src/lib/rpg/default-asset-packs.ts` — Pure Node/browser 16×16 PNG pixel encoder (`zlib` + CRC32) and 5 pre-built Marketplace Asset Packs covering every pack type (Free Tileset, Monster Sprites, Full Sci-Fi Theme Kit with Chiptune Music, Volcanic Boss Kit, and Royal Shrine Kit).
 - `prisma/seed.ts` — Updated database seeder to upsert all 5 default Marketplace Asset Packs (`prisma.assetPack`) under `DungeonArchitect`.
+- `prisma/schema.prisma` — Added `GameProgress` model (`@@unique([userId, gameId])`) tracking `playedCount`, `completedCount`, and `bestTurns` per player per dungeon.
+- `src/actions/game-progress.ts` — Server actions recording when a logged-in player starts (`recordGameStarted`) or clears (`recordGameCompleted`) a community dungeon.
+- `src/components/arcade/ArcadeBrowser.tsx` — Added status filter bar (`All`, `🆕 Unplayed`, `🕹️ Played`, `🏆 Completed`) and completion badges on dungeon cards.
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -199,3 +202,5 @@
 - [x] **Phase 57:** Community Sprite & Music Theme Packs completed (`pack-schema.ts`, `CreatePackModal.tsx`, `MarketplaceFeed.tsx`, `OwnedPacksBar.tsx`).
 - [x] **Phase 58:** Pro Chiptune Bassline & Drum Track Layer (Creator Pro) completed.
 - [x] **Phase 59:** Default Marketplace Asset Packs Seeder (`default-asset-packs.ts` + `prisma/seed.ts`) completed.
+- [x] **Phase 60:** Pro Default Hero Name Setting & Compact User Nav Dropdown completed.
+- [ ] **Phase 61:** Played & Completed Dungeon Tracking + Unplayed Filter *(Step 61A — Current)*

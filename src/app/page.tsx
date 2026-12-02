@@ -10,7 +10,7 @@ async function GameFeed() {
   const session = await auth();
   const userId = session?.user?.id;
 
-  const [games, follows] = await Promise.all([
+  const [games, follows, progressRows] = await Promise.all([
     prisma.game.findMany({
       where: { isPublic: true },
       orderBy: { createdAt: "desc" },
@@ -25,25 +25,40 @@ async function GameFeed() {
           select: { followingId: true },
         })
       : Promise.resolve([]),
+    userId
+      ? prisma.gameProgress.findMany({
+          where: { userId },
+          select: { gameId: true, completedCount: true, bestTurns: true },
+        })
+      : Promise.resolve([]),
   ]);
 
-  const items: ArcadeGameItem[] = games.map((game) => ({
-    id: game.id,
-    title: game.title,
-    description: game.description,
-    difficulty: game.difficulty,
-    theme: game.floorCount > 1 ? "multi" : "single",
-    playCount: game.playCount,
-    upvotes: game._count.upvotes,
-    comments: game._count.comments,
-    authorId: game.author.id,
-    authorName: game.author.name ?? "Anonymous Creator",
-    authorIsPro: game.author.isPro,
-  }));
+  const progressMap = new Map(progressRows.map((p) => [p.gameId, p]));
+
+  const items: ArcadeGameItem[] = games.map((game) => {
+    const prog = progressMap.get(game.id);
+    return {
+      id: game.id,
+      title: game.title,
+      description: game.description,
+      difficulty: game.difficulty,
+      theme: game.floorCount > 1 ? "multi" : "single",
+      playCount: game.playCount,
+      upvotes: game._count.upvotes,
+      comments: game._count.comments,
+      authorId: game.author.id,
+      authorName: game.author.name ?? "Anonymous Creator",
+      authorIsPro: game.author.isPro,
+      hasPlayed: Boolean(prog),
+      hasCompleted: Boolean(prog && prog.completedCount > 0),
+      bestTurns: prog?.bestTurns ?? null,
+    };
+  });
 
   return (
     <ArcadeBrowser
       games={items}
+      isLoggedIn={Boolean(userId)}
       followedAuthorIds={follows.map((f) => f.followingId)}
     />
   );

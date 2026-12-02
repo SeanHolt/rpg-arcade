@@ -10,6 +10,7 @@ import { serializeGhostFrames, type GhostFrame } from "@/lib/rpg/ghost-replay";
 import type { FeatureFlagsMap } from "@/lib/feature-flag-defs";
 import type { RpgBlueprint, RpgFloor } from "@/lib/rpg/schema";
 import { useGameStore } from "@/store/useGameStore";
+import { recordGameCompleted } from "@/actions/game-progress";
 
 type Params = {
   gameId?: string;
@@ -94,7 +95,9 @@ export function useDungeonEffects({
   useEffect(() => {
     if (!currentRunKey || !player || claimedForRunRef.current === currentRunKey) return;
     claimedForRunRef.current = currentRunKey;
-
+    if (!isEndless && gameId) {
+      recordGameCompleted(gameId, turnsTaken);
+    }
     claimDungeonClearReward({ gameId, isEndless, endlessDepth }).then((res) => {
       if (res.message) {
         setRewardState({ key: currentRunKey, message: res.message });

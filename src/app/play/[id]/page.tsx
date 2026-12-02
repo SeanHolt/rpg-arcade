@@ -10,6 +10,7 @@ import { getFastestGhostReplay } from "@/actions/ghost-replays";
 import { RpgPlayer } from "@/components/game/RpgPlayer";
 import { CommunitySection } from "@/components/game/CommunitySection";
 import { LeaderboardCard } from "@/components/game/LeaderboardCard";
+import { recordGameStarted } from "@/actions/game-progress";
 
 type PlayPageProps = { params: Promise<{ id: string }> };
 
@@ -54,6 +55,7 @@ async function PlayGameLoader({ params }: PlayPageProps) {
       : null,
     flags.leaderboards_enabled ? getDungeonLeaderboard(game.id) : Promise.resolve([]),
     flags.leaderboards_enabled ? getFastestGhostReplay(game.id) : Promise.resolve(null),
+    userId ? recordGameStarted(game.id) : Promise.resolve(),
   ]);
 
   return (

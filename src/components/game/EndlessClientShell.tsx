@@ -19,9 +19,10 @@ type Props = {
   cloudSave?: SavedRunData;
   flags?: FeatureFlagsMap;
   isPro?: boolean;
+  defaultHeroName?: string | null;
 };
 
-export function EndlessClientShell({ isLoggedIn, cloudSave, flags, isPro }: Props) {
+export function EndlessClientShell({ isLoggedIn, cloudSave, flags, isPro, defaultHeroName }: Props) {
   const [baseBlueprint, setBaseBlueprint] = useState<RpgBlueprint | null>(null);
   const [savedRun, setSavedRun] = useState<SavedRunData | undefined>(cloudSave);
   const [seed, setSeed] = useState<string>(() => generateRandomSeedCode());
@@ -83,6 +84,7 @@ export function EndlessClientShell({ isLoggedIn, cloudSave, flags, isPro }: Prop
         isEndless
         isPro={isPro}
         isLoggedIn={isLoggedIn}
+        defaultHeroName={defaultHeroName}
         savedRun={savedRun}
         flags={flags}
       />

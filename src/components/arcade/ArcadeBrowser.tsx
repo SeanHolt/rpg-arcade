@@ -15,10 +15,14 @@ export type ArcadeGameItem = {
     authorId: string;
     authorName: string;
     authorIsPro: boolean;
+    hasPlayed?: boolean;
+    hasCompleted?: boolean;
+    bestTurns?: number | null;
 };
 
 type Props = {
     games: ArcadeGameItem[];
+    isLoggedIn?: boolean;
     followedAuthorIds?: string[];
 };
 
@@ -29,10 +33,17 @@ const THEMES = [
     { id: "multi", label: "🗺️ Multi-Floor" },
 ] as const;
 
-export function ArcadeBrowser({ games, followedAuthorIds = [] }: Props) {
+type ProgressFilter = "all" | "unplayed" | "played" | "completed";
+
+export function ArcadeBrowser({
+    games,
+    isLoggedIn = false,
+    followedAuthorIds = [],
+}: Props) {
     const [query, setQuery] = useState("");
     const [difficulty, setDifficulty] = useState<string>("All");
     const [themeFilter, setThemeFilter] = useState<string>("all");
+    const [progressFilter, setProgressFilter] = useState<ProgressFilter>("all");
     const [followingOnly, setFollowingOnly] = useState(false);
 
     const trendingTop = useMemo(
@@ -50,6 +61,9 @@ export function ArcadeBrowser({ games, followedAuthorIds = [] }: Props) {
             if (difficulty !== "All" && g.difficulty !== difficulty) return false;
             if (themeFilter !== "all" && g.theme !== themeFilter) return false;
             if (followingOnly && !followedAuthorIds.includes(g.authorId)) return false;
+            if (progressFilter === "unplayed" && g.hasPlayed) return false;
+            if (progressFilter === "played" && !g.hasPlayed) return false;
+            if (progressFilter === "completed" && !g.hasCompleted) return false;
             if (!q) return true;
             return (
                 g.title.toLowerCase().includes(q) ||
@@ -57,7 +71,15 @@ export function ArcadeBrowser({ games, followedAuthorIds = [] }: Props) {
                 g.authorName.toLowerCase().includes(q)
             );
         });
-    }, [games, query, difficulty, themeFilter, followingOnly, followedAuthorIds]);
+    }, [
+        games,
+        query,
+        difficulty,
+        themeFilter,
+        progressFilter,
+        followingOnly,
+        followedAuthorIds,
+    ]);
 
     return (
         <div className="space-y-8">
@@ -108,65 +130,93 @@ export function ArcadeBrowser({ games, followedAuthorIds = [] }: Props) {
 
             {/* Search & Filter Toolbar */}
             <section className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
-                    <input
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search dungeons, descriptions, or creators..."
-                        className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none sm:max-w-xs"
-                    />
+                <div className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search dungeons, descriptions, or creators..."
+                            className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none sm:max-w-xs"
+                        />
 
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        {DIFFICULTIES.map((diff) => (
-                            <button
-                                key={diff}
-                                type="button"
-                                onClick={() => setDifficulty(diff)}
-                                className={`rounded-lg px-2.5 py-1.5 font-semibold transition ${difficulty === diff
-                                        ? "bg-emerald-600 text-white"
-                                        : "border border-zinc-700 bg-zinc-950 text-zinc-300 hover:bg-zinc-800"
-                                    }`}
-                            >
-                                {diff}
-                            </button>
-                        ))}
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                            {DIFFICULTIES.map((diff) => (
+                                <button
+                                    key={diff}
+                                    type="button"
+                                    onClick={() => setDifficulty(diff)}
+                                    className={`rounded-lg px-2.5 py-1.5 font-semibold transition ${difficulty === diff
+                                            ? "bg-emerald-600 text-white"
+                                            : "border border-zinc-700 bg-zinc-950 text-zinc-300 hover:bg-zinc-800"
+                                        }`}
+                                >
+                                    {diff}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                            {THEMES.map((t) => (
+                                <button
+                                    key={t.id}
+                                    type="button"
+                                    onClick={() => setThemeFilter(t.id)}
+                                    className={`rounded-lg px-2.5 py-1.5 font-medium transition ${themeFilter === t.id
+                                            ? "border border-emerald-500 bg-emerald-950/60 text-emerald-200"
+                                            : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
+                                        }`}
+                                >
+                                    {t.label}
+                                </button>
+                            ))}
+
+                            {followedAuthorIds.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setFollowingOnly((v) => !v)}
+                                    className={`rounded-lg px-2.5 py-1.5 font-semibold transition ${followingOnly
+                                            ? "border border-purple-500 bg-purple-950/60 text-purple-200"
+                                            : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
+                                        }`}
+                                >
+                                    ★ Following ({followedAuthorIds.length})
+                                </button>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        {THEMES.map((t) => (
-                            <button
-                                key={t.id}
-                                type="button"
-                                onClick={() => setThemeFilter(t.id)}
-                                className={`rounded-lg px-2.5 py-1.5 font-medium transition ${themeFilter === t.id
-                                        ? "border border-emerald-500 bg-emerald-950/60 text-emerald-200"
-                                        : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
-                                    }`}
-                            >
-                                {t.label}
-                            </button>
-                        ))}
-
-                        {followedAuthorIds.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={() => setFollowingOnly((v) => !v)}
-                                className={`rounded-lg px-2.5 py-1.5 font-semibold transition ${followingOnly
-                                        ? "border border-purple-500 bg-purple-950/60 text-purple-200"
-                                        : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
-                                    }`}
-                            >
-                                ★ Following ({followedAuthorIds.length})
-                            </button>
-                        )}
-                    </div>
+                    {isLoggedIn && (
+                        <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800/80 pt-3 text-xs">
+                            <span className="mr-1 text-zinc-400">My Progress:</span>
+                            {(
+                                [
+                                    { id: "all", label: "All Dungeons" },
+                                    { id: "unplayed", label: "🆕 Unplayed" },
+                                    { id: "played", label: "🕹️ Played" },
+                                    { id: "completed", label: "🏆 Completed" },
+                                ] as const
+                            ).map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setProgressFilter(tab.id)}
+                                    className={`rounded-lg px-2.5 py-1 font-semibold transition ${progressFilter === tab.id
+                                            ? "border border-cyan-500 bg-cyan-950/60 text-cyan-200"
+                                            : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
+                                        }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Filtered Results Grid */}
                 {filteredGames.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-zinc-800 p-10 text-center text-sm text-zinc-400">
-                        No dungeons match your active filters. Try clearing the search or switching themes!
+                        No dungeons match your active filters. Try clearing the search or switching filters!
                     </div>
                 ) : (
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -178,25 +228,39 @@ export function ArcadeBrowser({ games, followedAuthorIds = [] }: Props) {
                                 <div>
                                     <div className="flex items-start justify-between gap-2">
                                         <h2 className="text-base font-bold text-zinc-100">{g.title}</h2>
-                                        <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs text-zinc-300">
+                                        <span className="shrink-0 rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs text-zinc-300">
                                             {g.difficulty}
                                         </span>
                                     </div>
 
-                                    <p className="mt-1 text-xs text-zinc-400">
-                                        By{" "}
-                                        <Link
-                                            href={`/creator/${g.authorId}`}
-                                            className="font-medium text-zinc-200 hover:text-emerald-400 hover:underline"
-                                        >
-                                            {g.authorName}
-                                        </Link>
+                                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+                                        <span>
+                                            By{" "}
+                                            <Link
+                                                href={`/creator/${g.authorId}`}
+                                                className="font-medium text-zinc-200 hover:text-emerald-400 hover:underline"
+                                            >
+                                                {g.authorName}
+                                            </Link>
+                                        </span>
                                         {g.authorIsPro && (
-                                            <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                                            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                                                 👑 PRO
                                             </span>
                                         )}
-                                    </p>
+                                        {g.hasCompleted ? (
+                                            <span
+                                                title={g.bestTurns ? `Best clear: ${g.bestTurns} turns` : "Completed"}
+                                                className="rounded border border-emerald-700/60 bg-emerald-950/50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300"
+                                            >
+                                                🏆 Cleared{g.bestTurns ? ` (${g.bestTurns}t)` : ""}
+                                            </span>
+                                        ) : g.hasPlayed ? (
+                                            <span className="rounded border border-cyan-700/60 bg-cyan-950/50 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-300">
+                                                🕹️ Played
+                                            </span>
+                                        ) : null}
+                                    </div>
 
                                     <p className="mt-3 line-clamp-2 text-xs text-zinc-400">{g.description}</p>
                                 </div>
@@ -213,7 +277,7 @@ export function ArcadeBrowser({ games, followedAuthorIds = [] }: Props) {
                                         href={`/play/${g.id}`}
                                         className="block w-full rounded-lg bg-emerald-600 py-2 text-center text-xs font-semibold text-white hover:bg-emerald-500"
                                     >
-                                        Play Dungeon
+                                        {g.hasCompleted ? "Play Again" : "Play Dungeon"}
                                     </Link>
                                 </div>
                             </article>
