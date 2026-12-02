@@ -138,6 +138,8 @@
 - `src/components/studio/BossDialogueEditor.tsx` — Visual Studio inspector editor for configuring a boss's `introTaunt` and `defeatLine`.
 - `vitest.config.ts` & `tests/unit/*.test.ts` — Fast unit test suite covering BFS dungeon pathfinding validation, boss Phase 2 transformations, puzzle gate unlocking, ghost replay serialization, and seeded daily/endless generators.
 - `playwright.config.ts` & `tests/e2e/arcade.spec.ts` — End-to-end browser tests verifying Home Arcade search/filters, Daily Challenge dungeon loading, Endless Mode mutators, and Visual Studio rendering.
+- `src/lib/rpg/theme-pack-helpers.ts` — Serializes/parses `ThemePackPayload` bundles (custom wall/floor/stairs/chest/enemy sprites + chiptune `RpgFloorMusic`) stored inside `MarketplaceAsset` (`category: "theme_pack"`).
+- `src/components/marketplace/ThemePackBuilderCard.tsx` — Creator bundle publisher allowing creators to package custom pixel sprites and a chiptune track into a sellable Theme Pack.
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -189,4 +191,4 @@
 - [x] **Phase 54:** Interactive Boss Dialogue & Mid-Fight Taunts completed (`BossTauntBanner.tsx`, `BossDialogueEditor.tsx`).
 - [x] **Phase 55:** Full End-to-End Production Deployment & QA Checklist completed — **All 55 Phases Production Ready!**
 - [x] **Phase 56:** Unit Testing (Vitest) & End-to-End Testing (Playwright) completed.
-
+- [x] **Phase 57:** Community Sprite & Music Theme Packs completed (`pack-schema.ts`, `CreatePackModal.tsx`, `MarketplaceFeed.tsx`, `OwnedPacksBar.tsx`).

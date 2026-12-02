@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FloorMusicSchema } from "./schema";
 
 const SpriteValue = z
   .string()
@@ -28,6 +29,7 @@ export const PackSpritesPayloadSchema = z.object({
     )
     .max(8)
     .default([]),
+  musicTrack: FloorMusicSchema.optional(),
 });
 
 export const CreateAssetPackSchema = z.object({

@@ -24,6 +24,7 @@ type Props = {
 
 export function MarketplaceFeed({ isLoggedIn, userCoins, packs }: Props) {
   const [showCreate, setShowCreate] = useState(false);
+  const [musicOnly, setMusicOnly] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -35,6 +36,10 @@ export function MarketplaceFeed({ isLoggedIn, userCoins, packs }: Props) {
     });
   };
 
+  const visiblePacks = musicOnly
+    ? packs.filter((p) => Boolean(p.sprites.musicTrack))
+    : packs;
+
   return (
     <div className="space-y-6">
       {showCreate && <CreatePackModal onClose={() => setShowCreate(false)} />}
@@ -43,24 +48,38 @@ export function MarketplaceFeed({ isLoggedIn, userCoins, packs }: Props) {
         <div>
           <h1 className="text-2xl font-bold text-zinc-100">Creator Asset Marketplace</h1>
           <p className="mt-1 text-sm text-zinc-400">
-            Unlock community pixel-art tile & sprite packs to use in your Visual Studio dungeons.
+            Unlock community pixel-art tile, sprite, and chiptune music theme packs for Visual Studio.
           </p>
         </div>
 
-        {isLoggedIn && (
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-amber-700/50 bg-amber-950/50 px-3.5 py-2 text-xs font-bold text-amber-300">
-              🪙 {userCoins} Coins
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowCreate(true)}
-              className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
-            >
-              + Create & Sell Pack
-            </button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMusicOnly((v) => !v)}
+            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              musicOnly
+                ? "border-purple-500 bg-purple-950/60 text-purple-200"
+                : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:bg-zinc-800"
+            }`}
+          >
+            🎵 {musicOnly ? "Showing Theme Packs" : "Filter: Music + Sprite Kits"}
+          </button>
+
+          {isLoggedIn && (
+            <>
+              <div className="rounded-xl border border-amber-700/50 bg-amber-950/50 px-3.5 py-2 text-xs font-bold text-amber-300">
+                🪙 {userCoins} Coins
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreate(true)}
+                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+              >
+                + Create &amp; Sell Pack
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -69,13 +88,15 @@ export function MarketplaceFeed({ isLoggedIn, userCoins, packs }: Props) {
         </p>
       )}
 
-      {packs.length === 0 ? (
+      {visiblePacks.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-800 p-12 text-center text-sm text-zinc-400">
-          No asset packs published yet. Click &ldquo;+ Create &amp; Sell Pack&rdquo; to publish the first one!
+          {musicOnly
+            ? "No Theme Packs with bundled chiptune tracks yet. Create one with '+ Create & Sell Pack'!"
+            : "No asset packs published yet. Click '+ Create & Sell Pack' to publish the first one!"}
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {packs.map((pack) => {
+          {visiblePacks.map((pack) => {
             const tileList = Object.entries(pack.sprites.tiles).filter(([, v]) => Boolean(v));
             return (
               <article
@@ -92,7 +113,14 @@ export function MarketplaceFeed({ isLoggedIn, userCoins, packs }: Props) {
                   <p className="mt-1 text-xs text-zinc-400">By {pack.authorName}</p>
                   <p className="mt-2 text-xs text-zinc-300">{pack.description}</p>
 
-                  <div className="mt-4 flex flex-wrap gap-2 rounded-lg bg-zinc-950 p-2.5">
+                  {pack.sprites.musicTrack && (
+                    <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-purple-700/50 bg-purple-950/40 px-2.5 py-1 text-[11px] font-semibold text-purple-200">
+                      🎵 Bundled Chiptune ({pack.sprites.musicTrack.tempoBpm} BPM •{" "}
+                      {pack.sprites.musicTrack.waveform})
+                    </div>
+                  )}
+
+                  <div className="mt-3 flex flex-wrap gap-2 rounded-lg bg-zinc-950 p-2.5">
                     {tileList.map(([key, url]) => (
                       <div key={key} title={`Tile: ${key}`} className="rounded bg-zinc-900 p-1">
                         <SpriteDisplay sprite={url!} sizeClass="h-6 w-6" />

@@ -2,11 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { publishAssetPack } from "@/actions/marketplace";
+import { THEME_MUSIC_PRESETS } from "@/lib/audio/music-presets";
 import type { PackSpritesPayload } from "@/lib/rpg/pack-schema";
 import { SpriteDisplay } from "@/components/game/SpriteDisplay";
 import { PixelArtModal } from "@/components/studio/PixelArtModal";
 
 type TileKey = "wall" | "floor" | "stairs" | "shrine" | "chest";
+type MusicPresetKey = "none" | "crypt" | "scifi" | "pirate" | "magma";
 
 export function CreatePackModal({ onClose }: { onClose: () => void }) {
   const [title, setTitle] = useState("");
@@ -14,6 +16,7 @@ export function CreatePackModal({ onClose }: { onClose: () => void }) {
   const [price, setPrice] = useState(50);
   const [tiles, setTiles] = useState<PackSpritesPayload["tiles"]>({});
   const [entities, setEntities] = useState<PackSpritesPayload["entities"]>([]);
+  const [musicPreset, setMusicPreset] = useState<MusicPresetKey>("none");
   const [newEntityLabel, setNewEntityLabel] = useState("Custom Monster");
 
   const [drawTile, setDrawTile] = useState<TileKey | null>(null);
@@ -25,11 +28,13 @@ export function CreatePackModal({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     setError(null);
     startTransition(async () => {
+      const musicTrack =
+        musicPreset !== "none" ? THEME_MUSIC_PRESETS[musicPreset] : undefined;
       const res = await publishAssetPack({
         title,
         description,
         price,
-        sprites: { tiles, entities },
+        sprites: { tiles, entities, musicTrack },
       });
       if (res.error) setError(res.error);
       else onClose();
@@ -172,6 +177,23 @@ export function CreatePackModal({ onClose }: { onClose: () => void }) {
                 ))}
               </div>
             )}
+          </div>
+
+          <div>
+            <label className="block font-semibold text-zinc-300">
+              3. Bundled Chiptune Music Track (Optional Theme Pack)
+              <select
+                value={musicPreset}
+                onChange={(e) => setMusicPreset(e.target.value as MusicPresetKey)}
+                className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+              >
+                <option value="none">None (Tiles &amp; Sprites Only)</option>
+                <option value="crypt">💀 Crypt Chiptune Loop</option>
+                <option value="scifi">🚀 Sci-Fi Synth Loop</option>
+                <option value="pirate">🏴‍☠️ Pirate Shanty Loop</option>
+                <option value="magma">🌋 Magma Boss Loop</option>
+              </select>
+            </label>
           </div>
 
           <button
