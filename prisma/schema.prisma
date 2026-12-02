@@ -17,6 +17,7 @@ model User {
   coins         Int             @default(250)
   isAdmin       Boolean         @default(false)
   isPro            Boolean         @default(false)
+  defaultHeroName  String?
   stripeCustomerId String?
   payments         StripePayment[]
   games         Game[]

@@ -31,6 +31,7 @@ type RpgPlayerProps = {
     savedRun?: SavedRunData;
     ghostRun?: GhostReplayData | null;
     flags?: FeatureFlagsMap;
+    defaultHeroName?: string | null;
 };
 
 export function RpgPlayer({
@@ -43,6 +44,7 @@ export function RpgPlayer({
     ghostRun,
     isLoggedIn,
     flags,
+    defaultHeroName,
 }: RpgPlayerProps) {
     const {
         blueprint: activeBlueprint,
@@ -126,6 +128,7 @@ export function RpgPlayer({
                     />
                 )}
                 <HeroSelectScreen
+                    defaultHeroName={defaultHeroName}
                     blueprint={blueprint}
                     authorName={authorName}
                     isPro={isPro}

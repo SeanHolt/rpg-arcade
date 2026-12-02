@@ -12,9 +12,10 @@ type Props = {
   isLoggedIn: boolean;
   isPro: boolean;
   flags: FeatureFlagsMap;
+  defaultHeroName?: string | null;
 };
 
-export function DailyClientShell({ dateKey, isLoggedIn, isPro, flags }: Props) {
+export function DailyClientShell({ dateKey, isLoggedIn, isPro, flags, defaultHeroName }: Props) {
   const blueprint = useMemo(() => createDailyBlueprint(dateKey), [dateKey]);
   const status = useGameStore((s) => s.status);
   const player = useGameStore((s) => s.player);
@@ -40,6 +41,7 @@ export function DailyClientShell({ dateKey, isLoggedIn, isPro, flags }: Props) {
     <RpgPlayer
       blueprint={blueprint}
       authorName="Daily Challenge Engine"
+      defaultHeroName={defaultHeroName}
       isLoggedIn={isLoggedIn}
       isPro={isPro}
       flags={flags}

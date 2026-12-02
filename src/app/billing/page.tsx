@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { FeatureDisabledBanner } from "@/components/game/FeatureDisabledBanner";
 import { BillingStorefront } from "@/components/billing/BillingStorefront";
+import { ProHeroNameCard } from "@/components/billing/ProHeroNameCard";
 
 type BillingPageProps = {
   searchParams: Promise<{ success?: string; canceled?: string }>;
@@ -22,7 +23,7 @@ async function BillingLoader({ searchParams }: BillingPageProps) {
   const user = userId
     ? await prisma.user.findUnique({
         where: { id: userId },
-        select: { coins: true, isPro: true },
+        select: { coins: true, isPro: true, defaultHeroName: true },
       })
     : null;
 
@@ -30,12 +31,20 @@ async function BillingLoader({ searchParams }: BillingPageProps) {
     params.success === "1" ? "success" : params.canceled === "1" ? "canceled" : undefined;
 
   return (
-    <BillingStorefront
-      isLoggedIn={Boolean(userId)}
-      coins={user?.coins ?? 0}
-      isPro={Boolean(user?.isPro)}
-      banner={banner}
-    />
+    <div className="space-y-6">
+      <BillingStorefront
+        isLoggedIn={Boolean(userId)}
+        coins={user?.coins ?? 0}
+        isPro={Boolean(user?.isPro)}
+        banner={banner}
+      />
+      {userId && (
+        <ProHeroNameCard
+          isPro={Boolean(user?.isPro)}
+          initialHeroName={user?.defaultHeroName}
+        />
+      )}
+    </div>
   );
 }
 

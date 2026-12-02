@@ -143,6 +143,8 @@
 - `src/lib/rpg/schema.ts` — Extended `FloorMusicSchema` with `bassEnabled` and `drumPattern` (`"none" | "march" | "boss_rush" | "ambient"`).
 - `src/lib/audio/music-sequencer.ts` — Added multi-channel Web Audio synthesis for 1-octave-down triangle sub-basslines and 8-bit kick/noise-snare drum patterns.
 - `src/components/studio/MusicSequencerCard.tsx` — Added Creator Pro multi-channel synth controls (`bassEnabled` toggle & `drumPattern` selector).
+- `src/lib/rpg/default-asset-packs.ts` — Pure Node/browser 16×16 PNG pixel encoder (`zlib` + CRC32) and 5 pre-built Marketplace Asset Packs covering every pack type (Free Tileset, Monster Sprites, Full Sci-Fi Theme Kit with Chiptune Music, Volcanic Boss Kit, and Royal Shrine Kit).
+- `prisma/seed.ts` — Updated database seeder to upsert all 5 default Marketplace Asset Packs (`prisma.assetPack`) under `DungeonArchitect`.
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -196,3 +198,4 @@
 - [x] **Phase 56:** Unit Testing (Vitest) & End-to-End Testing (Playwright) completed.
 - [x] **Phase 57:** Community Sprite & Music Theme Packs completed (`pack-schema.ts`, `CreatePackModal.tsx`, `MarketplaceFeed.tsx`, `OwnedPacksBar.tsx`).
 - [x] **Phase 58:** Pro Chiptune Bassline & Drum Track Layer (Creator Pro) completed.
+- [x] **Phase 59:** Default Marketplace Asset Packs Seeder (`default-asset-packs.ts` + `prisma/seed.ts`) completed.

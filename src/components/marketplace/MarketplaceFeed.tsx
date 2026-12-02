@@ -5,6 +5,7 @@ import { unlockAssetPack } from "@/actions/marketplace";
 import type { PackSpritesPayload } from "@/lib/rpg/pack-schema";
 import { SpriteDisplay } from "@/components/game/SpriteDisplay";
 import { CreatePackModal } from "./CreatePackModal";
+import { CoinBadge } from "../ui/CoinBadge";
 
 export type MarketplacePackItem = {
   id: string;
@@ -68,7 +69,7 @@ export function MarketplaceFeed({ isLoggedIn, userCoins, packs }: Props) {
           {isLoggedIn && (
             <>
               <div className="rounded-xl border border-amber-700/50 bg-amber-950/50 px-3.5 py-2 text-xs font-bold text-amber-300">
-                🪙 {userCoins} Coins
+                <CoinBadge amount={`${userCoins} Coins`} />
               </div>
               <button
                 type="button"
@@ -106,8 +107,8 @@ export function MarketplaceFeed({ isLoggedIn, userCoins, packs }: Props) {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="text-base font-bold text-zinc-100">{pack.title}</h2>
-                    <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
-                      {pack.price === 0 ? "FREE" : `🪙 ${pack.price}`}
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                      {pack.price === 0 ? "FREE" : <CoinBadge amount={pack.price} />}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-zinc-400">By {pack.authorName}</p>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { createCheckoutSession } from "@/actions/billing";
 import { BILLING_PRODUCTS } from "@/lib/billing-catalog";
+import { CoinBadge } from "@/components/ui/CoinBadge";
 
 type Props = {
   isLoggedIn: boolean;
@@ -62,7 +63,7 @@ export function BillingStorefront({ isLoggedIn, coins, isPro, banner }: Props) {
               </span>
             )}
             <div className="rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-bold text-amber-300">
-              🪙 {coins} Coins
+              <CoinBadge amount={`${coins} Coins`} />
             </div>
           </div>
         )}
@@ -77,6 +78,7 @@ export function BillingStorefront({ isLoggedIn, coins, isPro, banner }: Props) {
       <div className="grid gap-5 sm:grid-cols-2">
         {BILLING_PRODUCTS.map((item) => {
           const alreadyPro = item.grantsPro && isPro;
+          const cleanTitle = item.title.replace(/^🪙\s*/, "");
           return (
             <div
               key={item.id}
@@ -88,9 +90,11 @@ export function BillingStorefront({ isLoggedIn, coins, isPro, banner }: Props) {
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-lg font-bold text-zinc-100">{item.title}</span>
-                  {item.badge && (
-                    <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
+                  <span className="text-lg font-bold text-zinc-100">
+                    {item.grantsPro ? cleanTitle : <CoinBadge amount={cleanTitle} />}
+                  </span>
+                   {item.badge && !item.grantsPro && (
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
                       {item.badge}
                     </span>
                   )}

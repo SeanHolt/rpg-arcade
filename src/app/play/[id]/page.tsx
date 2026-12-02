@@ -18,7 +18,7 @@ async function PlayGameLoader({ params }: PlayPageProps) {
   const [{ id }, session, flags] = await Promise.all([params, auth(), getFeatureFlags()]);
   const userId = session?.user?.id;
   const currentUser = userId
-    ? await prisma.user.findUnique({ where: { id: userId }, select: { isPro: true } })
+    ? await prisma.user.findUnique({ where: { id: userId }, select: { isPro: true, defaultHeroName: true } })
     : null;
 
   const game = await prisma.game.findUnique({
@@ -65,6 +65,7 @@ async function PlayGameLoader({ params }: PlayPageProps) {
         flags={flags}
         isPro={Boolean(currentUser?.isPro)}
         ghostRun={ghostRun}
+        defaultHeroName={currentUser?.defaultHeroName}
         savedRun={
           existingSave
             ? {

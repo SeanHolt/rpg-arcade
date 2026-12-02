@@ -20,7 +20,7 @@ async function DailyLoader() {
   const [flags, user, leaderboard, streak] = await Promise.all([
     getFeatureFlags(),
     userId
-      ? prisma.user.findUnique({ where: { id: userId }, select: { isPro: true } })
+      ? prisma.user.findUnique({ where: { id: userId }, select: { isPro: true, defaultHeroName: true } })
       : Promise.resolve(null),
     getTodayDailyLeaderboard(),
     getUserDailyStreak(userId),
@@ -47,6 +47,7 @@ async function DailyLoader() {
         dateKey={dateKey}
         isLoggedIn={Boolean(userId)}
         isPro={Boolean(user?.isPro)}
+        defaultHeroName={user?.defaultHeroName}
         flags={flags}
       />
 

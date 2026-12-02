@@ -13,6 +13,9 @@ import {
   CRYPT_SHOWCASE_DUNGEON,
   MAGMA_SHOWCASE_DUNGEON,
 } from "../src/lib/rpg/showcase-packs-b";
+import { CreateAssetPackSchema } from "../src/lib/rpg/pack-schema";
+import { DEFAULT_PACKS_PART_1 } from "../src/lib/rpg/default-packs-1";
+import { DEFAULT_PACKS_PART_2 } from "../src/lib/rpg/default-packs-2";
 
 const connectionString = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
 const adapter = new PrismaBetterSqlite3({ url: connectionString });
@@ -80,8 +83,42 @@ async function main() {
       console.log(`🔄 Updated existing game: "${validated.title}"`);
     }
   }
+  const defaultPacks = [...DEFAULT_PACKS_PART_1, ...DEFAULT_PACKS_PART_2];
+  for (const rawPack of defaultPacks) {
+    const validatedPack = CreateAssetPackSchema.parse(rawPack);
+    const existingPack = await prisma.assetPack.findFirst({
+      where: {
+        title: validatedPack.title,
+        authorId: demoUser.id,
+      },
+    });
 
-  console.log("🎉 Seed complete! Demo login: architect@rpgarcade.dev / arcade123");
+    if (!existingPack) {
+      await prisma.assetPack.create({
+        data: {
+          title: validatedPack.title,
+          description: validatedPack.description,
+          price: validatedPack.price,
+          spritesJson: JSON.stringify(validatedPack.sprites),
+          authorId: demoUser.id,
+        },
+      });
+      console.log(`🎨 Created asset pack: "${validatedPack.title}"`);
+    } else {
+      await prisma.assetPack.update({
+        where: { id: existingPack.id },
+        data: {
+          description: validatedPack.description,
+          price: validatedPack.price,
+          spritesJson: JSON.stringify(validatedPack.sprites),
+        },
+      });
+      console.log(`🔄 Updated asset pack: "${validatedPack.title}"`);
+    }
+  }
+  console.log(
+    "🎉 Seed complete! Demo login: architect@rpgarcade.dev / arcade123",
+  );
 }
 
 main()
