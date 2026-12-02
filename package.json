@@ -14,11 +14,8 @@
     "test": "npm run test:unit && npm run test:e2e"
   },
   "overrides": {
-    "fdir": {
-      "picomatch": "4.0.7"
-    },
-    "tinyglobby": {
-      "picomatch": "4.0.7"
+    "micromatch": {
+      "picomatch": "^2.3.1"
     }
   },
   "dependencies": {
@@ -46,6 +43,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "picomatch": "4.0.7",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
