@@ -166,6 +166,33 @@ export const MusicNoteEnum = z.enum([
   "B4",
   "C5",
 ]);
+export const OverworldNodeSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1).max(40),
+  subtitle: z.string().max(80).optional(),
+  icon: z.string().min(1).max(8).default("🏰"),
+  x: z.number().min(5).max(95),
+  y: z.number().min(5).max(95),
+  floorId: z.string().min(1),
+  connectedNodeIds: z.array(z.string()).default([]),
+  requiredRelic: z.string().max(40).optional(),
+  rewardRelic: z.string().max(40).optional(),
+  isFinalCitadel: z.boolean().optional(),
+});
+
+export const OverworldConfigSchema = z.object({
+  title: z.string().min(1).max(60),
+  theme: z
+    .enum([
+      "emerald_valley",
+      "ashen_wastes",
+      "star_sector",
+      "frozen_archipelago",
+    ])
+    .default("emerald_valley"),
+  startNodeId: z.string().min(1),
+  nodes: z.array(OverworldNodeSchema).min(1).max(12),
+});
 export const FloorPropSchema = z.object({
   id: z.string().min(1).max(40),
   x: z.number().int().min(0).max(49),
@@ -311,6 +338,7 @@ export const RpgBlueprintSchema = z
       .max(500),
     difficulty: z.enum(["Easy", "Normal", "Hard"]).default("Normal"),
     theme: z.enum(["crypt", "scifi", "pirate", "magma"]).default("crypt"),
+    overworld: OverworldConfigSchema.optional(),
     customSprites: CustomSpritesSchema,
     fogOfWar: z.boolean().default(false),
     visionRadius: z.number().int().min(1).max(6).default(2),

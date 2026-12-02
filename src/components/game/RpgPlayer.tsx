@@ -20,6 +20,8 @@ import { RunOutcomeOverlay } from "./RunOutcomeOverlay";
 import { TouchControlPad } from "./TouchControlPad";
 import { useDungeonEffects } from "./useDungeonEffects";
 import { BossTauntBanner } from "./BossTauntBanner";
+import { OverworldMapScreen } from "./OverworldMapScreen";
+import { useOverworldCampaign } from "./useOverworldCampaign";
 
 type RpgPlayerProps = {
     gameId?: string;
@@ -86,13 +88,14 @@ export function RpgPlayer({
         answerSignRiddle,
     } = useGameStore();
 
-    const initializedForRef = useRef<RpgBlueprint | null>(null);
+    const initKey = `${gameId ?? blueprint.title}:${Boolean(isEndless)}`;
+    const initializedKeyRef = useRef<string | null>(null);
     useEffect(() => {
-        if (initializedForRef.current === blueprint) return;
-        initializedForRef.current = blueprint;
+        if (initializedKeyRef.current === initKey) return;
+        initializedKeyRef.current = initKey;
         initGame(blueprint, isEndless, flags);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [blueprint, isEndless, initGame]);
+    }, [initKey, initGame]);
 
     const [activeSkin, setActiveSkin] = useState<RoyalSkinId>("none");
     const [showHelp, setShowHelp] = useState(false);
@@ -115,7 +118,16 @@ export function RpgPlayer({
         showLegend,
         setShowLegend,
     });
-
+    const {
+        hasOverworld,
+        overworld,
+        inWorldMap,
+        currentNodeId,
+        clearedNodeIds,
+        collectedRelics,
+        enterNode,
+        returnToWorldMap,
+    } = useOverworldCampaign(liveBlueprint);
     if (status === "selecting") {
         return (
             <div>
@@ -144,7 +156,23 @@ export function RpgPlayer({
     if (!player) {
         return <div className="h-96 animate-pulse rounded-xl border border-zinc-800 bg-zinc-900" />;
     }
-
+    if (inWorldMap && overworld) {
+        return (
+            <OverworldMapScreen
+                overworld={overworld}
+                heroName={player.name}
+                heroSprite={player.sprite}
+                heroHp={player.hp}
+                heroMaxHp={player.maxHp}
+                heroLevel={player.level}
+                heroGold={player.gold}
+                currentNodeId={currentNodeId}
+                clearedNodeIds={clearedNodeIds}
+                collectedRelics={collectedRelics}
+                onEnterNode={enterNode}
+            />
+        );
+    }
     const livingEnemies = (enemiesByFloor[currentFloor.id] ?? []).filter((e) => e.currentHp > 0);
     const activeNpc = (currentFloor.npcs ?? []).find((n) => n.id === activeNpcId);
     const activeSign = (currentFloor.signs ?? []).find((s) => s.id === activeSignId);
@@ -184,7 +212,20 @@ export function RpgPlayer({
 
             {showHelp && <CombatHelpModal onClose={() => setShowHelp(false)} />}
             {showLegend && <MapLegendModal onClose={() => setShowLegend(false)} />}
-
+            {hasOverworld && (
+                <div className="flex items-center justify-between rounded-xl border border-emerald-800/50 bg-emerald-950/30 px-4 py-2 text-xs">
+                    <span className="font-semibold text-emerald-300">
+                        🗺️ Campaign Region: {currentFloor.name}
+                    </span>
+                    <button
+                        type="button"
+                        onClick={returnToWorldMap}
+                        className="rounded-lg border border-emerald-600/60 bg-emerald-900/50 px-3 py-1 font-semibold text-emerald-100 hover:bg-emerald-800/60"
+                    >
+                        ← Return to World Map
+                    </button>
+                </div>
+            )}
             <GameHudHeader
                 gameId={gameId}
                 isEndless={isEndless}

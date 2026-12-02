@@ -148,6 +148,10 @@
 - `prisma/schema.prisma` — Added `GameProgress` model (`@@unique([userId, gameId])`) tracking `playedCount`, `completedCount`, and `bestTurns` per player per dungeon.
 - `src/actions/game-progress.ts` — Server actions recording when a logged-in player starts (`recordGameStarted`) or clears (`recordGameCompleted`) a community dungeon.
 - `src/components/arcade/ArcadeBrowser.tsx` — Added status filter bar (`All`, `🆕 Unplayed`, `🕹️ Played`, `🏆 Completed`) and completion badges on dungeon cards.
+- `src/lib/rpg/schema.ts` — Added `OverworldNodeSchema` & `OverworldConfigSchema` (`overworld?: RpgOverworldConfig` on `RpgBlueprintSchema`).
+- `src/lib/rpg/overworld-helpers.ts` — Pure graph traversal helpers (`isOverworldNodeUnlocked`, `getReachableOverworldNodes`, `createStarterOverworld`) for relic-gated branching campaign maps.
+- `src/components/game/OverworldMapScreen.tsx` — Interactive SVG route + node campaign map screen where players travel between unlocked regions, track collected Boss Relics, and enter dungeons.
+- `src/components/studio/OverworldGraphEditor.tsx` — Visual Studio node-graph editor allowing creators to position world nodes, draw bidirectional routes, assign floors, and configure Boss Relic locks/rewards.
 
 ## 3. Formatting Rule for AI Assistant
 - Keep all generated code blocks concise (under ~120 lines per block) and split large components into small helper files so code blocks never truncate or break formatting.
@@ -203,4 +207,6 @@
 - [x] **Phase 58:** Pro Chiptune Bassline & Drum Track Layer (Creator Pro) completed.
 - [x] **Phase 59:** Default Marketplace Asset Packs Seeder (`default-asset-packs.ts` + `prisma/seed.ts`) completed.
 - [x] **Phase 60:** Pro Default Hero Name Setting & Compact User Nav Dropdown completed.
-- [ ] **Phase 61:** Played & Completed Dungeon Tracking + Unplayed Filter *(Step 61A — Current)*
+- [x] **Phase 61:** Played & Completed Dungeon Tracking + Unplayed Filter completed.
+- [x] **Phase 62:** Global Arcade Hall of Fame (`/leaderboard`) completed.
+- [ ] **Phase 63:** Multi-Node Overworld Campaign Map *(Milestone 63A — Current)*

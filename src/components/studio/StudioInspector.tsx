@@ -17,6 +17,7 @@ import { PuzzlesCard } from "./PuzzlesCard";
 import { BossPhase2Editor } from "./BossPhase2Editor";
 import { DungeonValidatorCard } from "./DungeonValidatorCard";
 import { BossDialogueEditor } from "./BossDialogueEditor";
+import { OverworldGraphEditor } from "./OverworldGraphEditor";
 
 type TileSlot = "wall" | "floor" | "stairs" | "shrine" | "chest";
 
@@ -34,6 +35,7 @@ export function StudioInspector({ isPro = false }: { isPro?: boolean }) {
         setCustomSprite,
         setFloorMusic,
         updateEnemy, updateNpc,
+        updateMeta,
     } = useEditorStore();
 
     const [drawingEnemy, setDrawingEnemy] = useState(false);
@@ -115,6 +117,11 @@ export function StudioInspector({ isPro = false }: { isPro?: boolean }) {
                     themeId={blueprint.theme}
                     musicTrack={floor.musicTrack}
                     onChange={setFloorMusic}
+                />
+                <OverworldGraphEditor
+                    overworld={blueprint.overworld}
+                    floors={blueprint.floors}
+                    onChange={(next) => updateMeta({ overworld: next })}
                 />
                 <TileVariantsCard />
                 <RoomToolsCard isPro={isPro} />

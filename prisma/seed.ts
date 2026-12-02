@@ -16,6 +16,7 @@ import {
 import { CreateAssetPackSchema } from "../src/lib/rpg/pack-schema";
 import { DEFAULT_PACKS_PART_1 } from "../src/lib/rpg/default-packs-1";
 import { DEFAULT_PACKS_PART_2 } from "../src/lib/rpg/default-packs-2";
+import { OVERWORLD_CAMPAIGN_DUNGEON } from "../src/lib/rpg/overworld-showcase";
 
 const connectionString = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
 const adapter = new PrismaBetterSqlite3({ url: connectionString });
@@ -45,6 +46,7 @@ async function main() {
     { data: PIRATE_SHOWCASE_DUNGEON, initialPlays: 84 },
     { data: MAGMA_SHOWCASE_DUNGEON, initialPlays: 112 },
     { data: CRYPT_SHOWCASE_DUNGEON, initialPlays: 73 },
+    { data: OVERWORLD_CAMPAIGN_DUNGEON, initialPlays: 64 },
   ];
 
   for (const item of blueprints) {

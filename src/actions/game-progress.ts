@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -53,6 +52,4 @@ export async function recordGameCompleted(gameId: string, turnsTaken: number) {
       bestTurns: safeTurns,
     },
   });
-
-  revalidatePath("/");
 }
